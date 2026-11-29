@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/mb-os.css">
 <style>
 .cur{font:600 13px var(--sans);border:1px solid var(--rule);background:#fff;border-radius:99px;padding:7px 10px;color:var(--ink)}
 .icon-btn{position:relative;border:1px solid var(--rule);background:#fff;border-radius:99px;padding:7px 12px;font:600 13px var(--sans);cursor:pointer;color:var(--ink)}
@@ -151,7 +152,7 @@ body{background:radial-gradient(1100px 600px at 90% -10%,#cfeeea 0,transparent 6
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#top"><i style="background:linear-gradient(135deg,#0e8a8c,#ff6b4a)">✚</i>MediBridge</a>
-    <nav aria-label="Sections"><a href="#treatments">Treatments</a><a href="#destinations">Destinations</a><a href="#how">How it works</a><a href="#opinion">Second opinion</a><a href="#clinics">For clinics</a><a href="#employers">For employers</a><a href="#faq">FAQ</a></nav>
+    <nav aria-label="Sections"><a href="#treatments">Treatments</a><a href="#destinations">Destinations</a><a href="#how">How it works</a><a href="#opinion">Second opinion</a><a href="#os">Your trip</a><a href="#business">Business</a><a href="#clinics">For clinics</a><a href="#employers">For employers</a><a href="#faq">FAQ</a></nav>
     <span class="sp"></span>
     <label class="sr" for="cur">Currency</label>
     <select id="cur" class="cur"><option>USD</option><option>EUR</option><option>GBP</option><option>AUD</option><option>INR</option></select>
@@ -246,6 +247,20 @@ body{background:radial-gradient(1100px 600px at 90% -10%,#cfeeea 0,transparent 6
       </form>
       <div id="opOut"><div class="card pad" style="color:var(--ink-2)"><h3 style="color:var(--ink);font-size:18px;margin-bottom:6px">Your case file appears here</h3>Best-fit specialty, documents to gather, questions to ask, where to consult and a case summary you can send.</div></div>
     </div>
+  </div>
+</section>
+
+<section class="sec" id="os">
+  <div class="wrap">
+    <div class="sec-head"><div><p class="eyebrow">MediBridge OS · for patients</p><h2>Every step of the trip, <em>in one place.</em></h2></div><p>From the first budget to the last day of recovery: check a clinic, decode its quote, plan the dates, get your papers ready, speak to the nurses and log your recovery. Everything stays on your device.</p></div>
+    <div id="osApp"></div>
+  </div>
+</section>
+
+<section class="sec" id="business" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head"><div><p class="eyebrow">The business</p><h2>How MediBridge gets to <em>$100M.</em></h2></div><p>One patient base, four revenue lines: marketplace commission, add-ons, employer and insurer contracts, and software for clinics. Move the assumptions and the model, the market and the pitch update.</p></div>
+    <div class="card pad" id="bizApp"></div>
   </div>
 </section>
 
@@ -492,5 +507,6 @@ Return ONLY JSON: {"urgent":false,"urgent_note":"if anything described could be 
   }catch(err){$("opOut").innerHTML=`<div class="err"><span>${esc(err.message)}</span></div>`}
   b.disabled=false;b.textContent="Prepare my case →"};
 </script>
+<script src="assets/mb-os.js"></script>
 </body>
 </html>
