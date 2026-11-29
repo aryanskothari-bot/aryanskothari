@@ -89,8 +89,8 @@ function radar(c){const n=8,R=82,cx=120,cy=108,pt=(i,v)=>{const a=-Math.PI/2+i*2
 function memoHtml(x){const m=x.m,L=a=>"<ul>"+(a||[]).map(i=>`<li>${esc(i)}</li>`).join("")+"</ul>";
   return `<div class="card pad memo" style="margin-top:16px" id="memo"><div class="bar"><p class="eyebrow">Preliminary memo · ${esc(x.c)}</p><span class="sp"></span><button class="btn sm" id="cp">Copy</button><button class="btn sm" id="dl">Download .md</button></div><h2>${esc(m.headline)}</h2>
   <h3>Situation</h3><p>${esc(m.situation)}</p><h3>Rationale</h3>${L(m.rationale)}<h3>Valuation view</h3><p>${esc(m.valuation)}</p><h3>Synergies</h3>${L(m.synergies)}<h3>Risks</h3>${L(m.risks)}<h3>Structure</h3><p>${esc(m.structure)}</p><h3>Diligence priorities</h3>${L(m.diligence)}<h3>Next steps</h3>${L(m.next_steps)}
-  <p style="color:var(--ink-3);font-size:12px;margin-top:16px">AI-generated first draft from public sources. Check every figure before use.</p></div>`}
-function memoText(){const x=S.memo,m=x.m,L=a=>(a||[]).map(i=>"- "+i).join("\n");return `# ${m.headline}\n\nCounterparty: ${x.c}\n\n## Situation\n${m.situation}\n\n## Rationale\n${L(m.rationale)}\n\n## Valuation view\n${m.valuation}\n\n## Synergies\n${L(m.synergies)}\n\n## Risks\n${L(m.risks)}\n\n## Structure\n${m.structure}\n\n## Diligence priorities\n${L(m.diligence)}\n\n## Next steps\n${L(m.next_steps)}\n\n---\nDraft by Deal Sourcing Agent (aryanskothari.vercel.app). AI-generated, verify before use.\n`}
+  <p style="color:var(--ink-3);font-size:12px;margin-top:16px">Nothing here is investment advice.</p></div>`}
+function memoText(){const x=S.memo,m=x.m,L=a=>(a||[]).map(i=>"- "+i).join("\n");return `# ${m.headline}\n\nCounterparty: ${x.c}\n\n## Situation\n${m.situation}\n\n## Rationale\n${L(m.rationale)}\n\n## Valuation view\n${m.valuation}\n\n## Synergies\n${L(m.synergies)}\n\n## Risks\n${L(m.risks)}\n\n## Structure\n${m.structure}\n\n## Diligence priorities\n${L(m.diligence)}\n\n## Next steps\n${L(m.next_steps)}\n\n---\nDraft by Diligence Desk (aryanskothari.vercel.app). Nothing here is investment advice.\n`}
 
 /* ---------- interactions ---------- */
 $("out").addEventListener("click",async e=>{

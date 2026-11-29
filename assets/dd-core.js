@@ -96,7 +96,24 @@ Return ONLY JSON: {"answer":"","confidence":"high|medium|low","follow_ups":["2 s
     return box;
   }
 
-  window.DD = { followup,
+  /* motion: count numbers up from zero once per element */
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function animate(root) {
+    if (still || !root) return;
+    root.querySelectorAll(".kpi b, .verdict .gauge b, .countup").forEach((el) => {
+      if (el.dataset.counted === el.textContent) return;
+      const txt = el.textContent, m = txt.match(/-?\d[\d,]*\.?\d*/);
+      if (!m) return;
+      const target = parseFloat(m[0].replace(/,/g, "")), dec = (m[0].split(".")[1] || "").length, pre = txt.slice(0, m.index), post = txt.slice(m.index + m[0].length);
+      if (!isFinite(target) || target === 0) return;
+      const t0 = performance.now(), dur = 900 + Math.random() * 300;
+      el.dataset.counted = txt;
+      const step = (now) => { const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3), v = target * e; el.textContent = pre + v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + post; if (p < 1) requestAnimationFrame(step); else { el.textContent = txt; el.dataset.counted = txt; } };
+      requestAnimationFrame(step);
+    });
+  }
+
+  window.DD = { followup, animate,
     DEPTS, show, board, logTo, errTo, gauge,
     get tab() { return current; },
     goCompany(target, buyer) { show("company"); $("cCo").value = target || ""; $("cBuyer").value = buyer || ""; $("cForm").requestSubmit(); },

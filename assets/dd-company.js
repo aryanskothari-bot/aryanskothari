@@ -61,6 +61,19 @@ Return ONLY JSON: {"valuation":{...},"integration":{...}}` },
         addSrc(r.sources);
         if (r.data.company) S.company = r.data.company;
         c.keys.forEach((k) => { const v = r.data[k]; if (v) { S.d[k] = v; S.rag[k] = v.rating || "amber"; } else S.rag[k] = "n/a"; });
+        if (c.keys.includes("financial") && S.d.financial) {
+          const sn = S.d.financial.snapshot = S.d.financial.snapshot || {}, need = ["revenue_m", "ebitda_reported_m", "net_debt_m", "revenue_growth_pct", "ebitda_margin_pct", "fcf_conversion_pct"].filter((k) => sn[k] == null || sn[k] === "" || isNaN(+sn[k]));
+          if (need.length) {
+            DD.logTo("cLog", `Financial DD: ${need.length} snapshot figures missing (${need.join(", ")}), running a targeted search`);
+            try {
+              const g = await ask(`Complete the financial snapshot of "${S.co}" (${sn.fy || "latest year"}, currency ${sn.currency || "EUR"}). Find ONLY: ${need.join(", ")} (millions; percentages as numbers; net_debt_m negative if net cash). If not public, estimate from size and sector and list the field in "estimated". Return ONLY JSON: {${need.map((k) => `"${k}":n`).join(",")},"estimated":[]}`, `${S.co} ${sn.fy || ""} revenue EBITDA net debt cash flow results`);
+              need.forEach((k) => { if (g.data[k] != null && !isNaN(+g.data[k])) sn[k] = +g.data[k]; });
+              sn.estimated = [...(sn.estimated || []), ...(g.data.estimated || [])]; addSrc(g.sources);
+            } catch (e) {}
+            if (sn.ebitda_reported_m == null && +sn.revenue_m > 0) { sn.ebitda_reported_m = Math.round(sn.revenue_m * 0.12); (sn.estimated = sn.estimated || []).push("EBITDA (rule of thumb)"); }
+            if (sn.ebitda_margin_pct == null && +sn.revenue_m > 0 && sn.ebitda_reported_m != null) sn.ebitda_margin_pct = Math.round(sn.ebitda_reported_m / sn.revenue_m * 1000) / 10;
+          }
+        }
         DD.logTo("cLog", `${c.keys.map((k) => D[idx[k]][1]).join(", ")}: done (${r.sources.length} sources)`);
       } catch (e) {
         failed++; c.keys.forEach((k) => (S.rag[k] = "n/a"));
@@ -178,7 +191,7 @@ Return ONLY JSON: {"score":0-100,"verdict":"Proceed|Proceed with conditions|Do n
     if (sn) { const ae = adjEbitda(), nd = num(sn.net_debt_m), neg = ae != null && ae <= 0;
       const lev = nd == null ? "" : nd <= 0 ? "net cash position" : neg ? "n/m: EBITDA negative" : (nd / ae).toFixed(1) + "x adj. EBITDA";
       const cc = neg ? "n/m" : num(sn.fcf_conversion_pct) != null ? sn.fcf_conversion_pct + "%" : "n/a";
-      h += `<div class="kpis"><div class="kpi"><small>Revenue ${esc(sn.fy || "")}</small><b>${m(sn.revenue_m)}</b><em>${num(sn.revenue_growth_pct) != null ? (sn.revenue_growth_pct > 0 ? "+" : "") + sn.revenue_growth_pct + "% y/y" : ""}</em></div><div class="kpi"><small>EBITDA reported</small><b class="${num(sn.ebitda_reported_m) < 0 ? "dn" : ""}">${m(sn.ebitda_reported_m)}</b><em>${num(sn.ebitda_margin_pct) != null ? sn.ebitda_margin_pct + "% margin" : ""}</em></div><div class="kpi"><small>Adjusted EBITDA</small><b class="${neg ? "dn" : ""}">${m(ae)}</b><em>after QoE</em></div><div class="kpi"><small>${nd != null && nd < 0 ? "Net cash" : "Net debt"}</small><b>${nd == null ? "n/a" : m(Math.abs(nd))}</b><em>${lev}</em></div><div class="kpi"><small>Cash conversion</small><b>${cc}</b><em>${neg ? "not meaningful while loss-making" : "FCF / EBITDA"}</em></div><div class="kpi"><small>People</small><b>${esc(sn.employees || "n/a")}</b><em>${esc(co.hq || "")}</em></div></div>`; }
+      h += `<div class="kpis"><div class="kpi"><small>Revenue ${esc(sn.fy || "")}</small><b>${m(sn.revenue_m)}</b><em>${num(sn.revenue_growth_pct) != null ? (sn.revenue_growth_pct > 0 ? "+" : "") + sn.revenue_growth_pct + "% y/y" : ""}</em></div><div class="kpi"><small>EBITDA reported</small><b class="${num(sn.ebitda_reported_m) < 0 ? "dn" : ""}">${m(sn.ebitda_reported_m)}</b><em>${num(sn.ebitda_margin_pct) != null ? sn.ebitda_margin_pct + "% margin" : ""}</em></div><div class="kpi"><small>Adjusted EBITDA</small><b class="${neg ? "dn" : ""}">${m(ae)}</b><em>after QoE</em></div><div class="kpi"><small>${nd != null && nd < 0 ? "Net cash" : "Net debt"}</small><b>${nd == null ? "n/a" : m(Math.abs(nd))}</b><em>${lev}</em></div><div class="kpi"><small>Cash conversion</small><b>${cc}</b><em>${neg ? "not meaningful while loss-making" : "FCF / EBITDA"}</em></div><div class="kpi"><small>People</small><b>${esc(sn.employees || "n/a")}</b><em>${esc(co.hq || "")}</em></div></div>${(sn.estimated || []).length ? `<p class="note">Estimated where not public: ${esc([...new Set(sn.estimated)].join(", "))}.</p>` : ""}`; }
     const br = bridge(), fb = football();
     if (br || fb) h += `<div class="two">${br}${fb}</div>`;
     const se = sensHtml(), mx = matrix();
@@ -195,7 +208,7 @@ Return ONLY JSON: {"score":0-100,"verdict":"Proceed|Proceed with conditions|Do n
     const rq = reqRows();
     if (S.ic || rq.length) {
       h += `<div class="two">`;
-      if (S.ic) h += `<div class="card pad memo" id="icMemo"><div class="bar"><p class="eyebrow">Investment committee memo</p><span class="sp"></span><button class="btn sm" id="icCp">Copy</button><button class="btn sm" id="icDl">Download .md</button></div><h2>${esc(S.ic.verdict)}: ${esc(S.co)}</h2><h3>Top red flags</h3>${L(S.ic.top_flags)}<h3>Conditions to proceed</h3>${L(S.ic.conditions)}<h3>SPA protections</h3>${L(S.ic.spa)}<h3>Next steps</h3>${L(S.ic.next_steps)}<p class="note">AI-generated first draft from public sources. Verify before use.</p></div>`;
+      if (S.ic) h += `<div class="card pad memo" id="icMemo"><div class="bar"><p class="eyebrow">Investment committee memo</p><span class="sp"></span><button class="btn sm" id="icCp">Copy</button><button class="btn sm" id="icDl">Download .md</button></div><h2>${esc(S.ic.verdict)}: ${esc(S.co)}</h2><h3>Top red flags</h3>${L(S.ic.top_flags)}<h3>Conditions to proceed</h3>${L(S.ic.conditions)}<h3>SPA protections</h3>${L(S.ic.spa)}<h3>Next steps</h3>${L(S.ic.next_steps)}<p class="note">Nothing here is investment advice.</p></div>`;
       else h += `<div class="card pad"><p class="eyebrow">Investment committee</p><p style="color:var(--ink-2)">Waiting for the departments…</p></div>`;
       if (rq.length) h += `<div class="card pad"><div class="bar"><div><p class="eyebrow">Data room</p><h3 style="font-size:20px;margin-top:4px">Request list (${rq.length})</h3></div><span class="sp"></span><button class="btn sm" id="rqCsv">Export CSV</button></div><div class="reqs tbl"><table><thead><tr><th>Team</th><th>Request</th><th>Priority</th></tr></thead><tbody>${rq.map((r) => `<tr><td style="white-space:nowrap">${esc(r[0])}</td><td>${esc(r[1])}</td><td><span class="tag ${r[2] === "High" ? "red" : "amber"}">${r[2]}</span></td></tr>`).join("")}</tbody></table></div></div>`;
       h += `</div>`;
@@ -203,7 +216,7 @@ Return ONLY JSON: {"score":0-100,"verdict":"Proceed|Proceed with conditions|Do n
     const pm = S.ic && S.ic.premortem;
     if (pm) h += `<div class="two"><div class="card pad pm"><p class="eyebrow">Pre-mortem · it is ${new Date().getFullYear() + 3} and the deal failed</p><p class="story">"${esc(pm.story)}"</p><div class="k">Root causes</div>${L(pm.causes)}<div class="k">Walk away if confirmatory diligence finds</div>${L(pm.walk_away_if)}</div><div class="card pad"><p class="eyebrow">Early-warning dashboard · track monthly after closing</p><table class="kpitab"><thead><tr><th>KPI</th><th>Act if</th></tr></thead><tbody>${(pm.early_warnings || []).map((w) => `<tr><td>${esc(w.kpi)}</td><td>${esc(w.threshold)}</td></tr>`).join("")}</tbody></table><div class="k" style="margin-top:14px">Questions for the management meeting</div><ol style="margin:0;padding-left:20px;font-size:13.5px">${(S.ic.mgmt_questions || []).map((q) => `<li style="margin:5px 0">${esc(q)}</li>`).join("")}</ol></div></div>`;
     if (S.sources.length) h += `<div class="card pad" style="margin-top:16px"><p class="eyebrow">Sources read (${S.sources.length})</p><div class="srcs" style="columns:2 280px;column-gap:24px">${S.sources.slice(0, 20).map((s) => `<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener noreferrer">${esc(String(s.title).slice(0, 80))}</a>`).join("")}</div></div>`;
-    $("cOut").innerHTML = h;
+    $("cOut").innerHTML = h; DD.animate($("cOut"));
   }
 
   function memoText() {
@@ -213,7 +226,7 @@ Return ONLY JSON: {"score":0-100,"verdict":"Proceed|Proceed with conditions|Do n
     if (S.ic && S.ic.premortem) { const pm = S.ic.premortem; t += `## Pre-mortem\n${pm.story}\n\nRoot causes:\n${Lm(pm.causes)}\n\nWalk away if:\n${Lm(pm.walk_away_if)}\n\nEarly warnings:\n${(pm.early_warnings || []).map((w) => "- " + w.kpi + ": act if " + w.threshold).join("\n")}\n\n### Management meeting questions\n${Lm(S.ic.mgmt_questions)}\n\n`; }
     if (S.claims) t += `## Claim check\n${S.claims.map((c) => `- [${c.verdict}] ${c.claim}: ${c.evidence} Ask: ${c.ask}`).join("\n")}\n\n`;
     D.forEach((d) => { const v = S.d[d[0]]; if (v) t += `## ${d[1]}: ${String(v.rating || "").toUpperCase()} ${v.score}/100\n${v.headline}\n${Lm(v.findings)}\n${(v.red_flags || []).length ? "Red flags:\n" + Lm(v.red_flags) + "\n" : ""}\n`; });
-    return t + `---\nDiligence Desk (aryanskothari.vercel.app). AI-generated from public sources, verify before use.\n`;
+    return t + `---\nDiligence Desk (aryanskothari.vercel.app). Nothing here is investment advice.\n`;
   }
 
   /* ---------- claim check: verify seller claims against public evidence ---------- */
