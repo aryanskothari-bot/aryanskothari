@@ -65,6 +65,20 @@ Return ONLY JSON: {"found":true (false if no real company),"name":"","ticker":""
     est("risk_free_pct", /USD/.test(d.currency) ? 4.2 : /GBP/.test(d.currency) ? 4.3 : 2.8); est("cost_of_debt_pct", 4.5);
     est("growth_next_pct", ((+d.revenue_m[L] / +d.revenue_m[L - 1]) - 1) * 100); est("growth_y5_pct", 3); est("margin_target_pct", m0);
     est("terminal_growth_pct", 2); est("exit_multiple", 10); est("shares_m", 0); est("price", 0);
+    // live market price beats whatever the search snippet said
+    if (d.ticker) {
+      try {
+        const q = await App.quote(String(d.ticker).trim());
+        let qp = +q.price, qc = String(q.currency || "");
+        if (qc === "GBp" || qc === "GBX") { qp /= 100; qc = "GBP"; }
+        const R = App.RATES, rc = d.currency;
+        if (qp > 0 && qc && (qc === rc || (R[qc] && R[rc]))) {
+          d.price = qc === rc ? qp : (qp / R[qc]) * R[rc];
+          d.estimated = d.estimated.filter((x) => !/^price/.test(x));
+          DD.logTo("mLog", `Market data: live price ${qc} ${qp.toFixed(2)}${qc !== rc ? ` (converted to ${rc} at an indicative rate)` : ""}`);
+        }
+      } catch (e) { DD.logTo("mLog", "Market data: live quote unavailable, using the reported price"); }
+    }
     d.estimated = [...new Set(d.estimated)];
     if (d.estimated.length) DD.logTo("mLog", `Gap check: ${d.estimated.length} inputs estimated, flagged in the model`);
   }
@@ -72,9 +86,9 @@ Return ONLY JSON: {"found":true (false if no real company),"name":"","ticker":""
   /* ---------- 2. assumptions and the model engine ---------- */
   function base() {
     const d = S.d, L = d.revenue_m.length - 1, rev0 = +d.revenue_m[L], m0 = (+d.ebitda_m[L] / rev0) * 100;
-    const rf = +d.risk_free_pct, beta = clamp(+d.beta, 0.4, 2.5), ke = rf + beta * 5.5, kd = (+d.cost_of_debt_pct) * (1 - (+d.tax_pct) / 100);
+    const rf = clamp(+d.risk_free_pct, 1.5, 5), beta = clamp(+d.beta, 0.6, 1.8), ke = rf + beta * 5.5, kd = (+d.cost_of_debt_pct) * (1 - (+d.tax_pct) / 100);
     const mcap = (+d.price || 0) * (+d.shares_m || 0), nd = Math.max(0, +d.net_debt_m), wd = mcap > 0 ? nd / (nd + mcap) : 0.25;
-    const wacc = clamp(ke * (1 - wd) + kd * wd, 5, 15);
+    const wacc = clamp(ke * (1 - wd) + kd * wd, 6, 12);
     S.a0 = {
       g1: clamp(+d.growth_next_pct, -20, 60), g5: clamp(+d.growth_y5_pct, -5, 30), margin: clamp(+d.margin_target_pct, -10, 70),
       capex: clamp(+d.capex_pct, 0, 30), da: clamp(+d.da_pct, 0, 30), nwc: clamp(+d.nwc_pct, -20, 40), tax: clamp(+d.tax_pct, 0, 40),
