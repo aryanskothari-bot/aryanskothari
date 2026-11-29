@@ -1,0 +1,215 @@
+/* fx2: second design layer. Themes: night (Diligence Desk), sunrise (MediBridge), studio (portfolio).
+   Colour theory
+   night  : 60% deep indigo base, 30% analogous violet/cyan light, 10% complementary gold accent.
+   sunrise: 60% warm cream base, 30% analogous coral/peach, 10% complementary teal accent.          */
+
+/* ---------- shared ---------- */
+.fx2-bg{position:fixed;inset:-20vmax;z-index:-2;pointer-events:none;filter:blur(40px) saturate(120%);opacity:.95}
+.fx2-bg i{position:absolute;width:52vmax;height:52vmax;border-radius:50%;mix-blend-mode:normal;animation:fx2drift 28s ease-in-out infinite alternate}
+.fx2-bg i:nth-child(2){animation-duration:34s;animation-delay:-8s}.fx2-bg i:nth-child(3){animation-duration:40s;animation-delay:-16s}.fx2-bg i:nth-child(4){animation-duration:46s;animation-delay:-4s}
+@keyframes fx2drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(12vmax,-8vmax) scale(1.15)}100%{transform:translate(-10vmax,10vmax) scale(.9)}}
+.fx2-grain{position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay}
+.fx2-spot{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none;z-index:1;will-change:transform;opacity:0;transition:opacity .6s}
+.fx2-on .fx2-spot{opacity:1}
+.fx2-dot{position:fixed;left:0;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;pointer-events:none;z-index:9999;will-change:transform;transition:width .25s,height .25s,margin .25s,background .25s,border .25s;mix-blend-mode:difference;background:#fff}
+.fx2-dot.big{width:46px;height:46px;margin:-23px 0 0 -23px;background:transparent;border:1.5px solid #fff}
+@media(pointer:coarse){.fx2-dot,.fx2-spot{display:none}}
+
+/* intro curtain */
+.fx2-intro{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;pointer-events:none;animation:fx2curtain 1.25s cubic-bezier(.77,0,.18,1) .55s forwards}
+.fx2-intro b{font:400 clamp(34px,6vw,78px)/1 var(--display,Georgia,serif);letter-spacing:-.02em;clip-path:inset(0 100% 0 0);animation:fx2type .7s cubic-bezier(.77,0,.18,1) forwards}
+.fx2-intro b em{font-style:italic}
+@keyframes fx2type{to{clip-path:inset(0 0 0 0)}}
+@keyframes fx2curtain{to{clip-path:inset(0 0 100% 0)}}
+
+/* glass with a living edge */
+.fx2-glass{position:relative;isolation:isolate}
+.fx2-glass::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:2;
+  background:radial-gradient(260px circle at var(--gx,50%) var(--gy,50%),var(--edge,rgba(255,255,255,.7)),transparent 60%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .35s}
+.fx2-glass:hover::after{opacity:1}
+.fx2-tilt{transition:transform .5s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d;will-change:transform}
+
+/* section numbers that count with scroll */
+.fx2-meter{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:50;display:grid;gap:10px}
+.fx2-meter a{width:9px;height:9px;border-radius:50%;background:var(--m-off);transition:all .35s;display:block;position:relative}
+.fx2-meter a.on{height:28px;border-radius:6px;background:var(--m-on)}
+.fx2-meter a span{position:absolute;right:18px;top:50%;transform:translateY(-50%) translateX(6px);white-space:nowrap;font:600 11px var(--mono,monospace);letter-spacing:.08em;text-transform:uppercase;opacity:0;transition:all .25s;color:var(--m-on);pointer-events:none}
+.fx2-meter a:hover span{opacity:1;transform:translateY(-50%)}
+@media(max-width:900px){.fx2-meter{display:none}}
+
+/* empty-state sonar */
+.fx2-sonar{display:block;width:100%;max-width:460px;margin:6px auto 0}
+.fx2-sonar .sw{transform-origin:200px 200px;animation:fx2spin 4.5s linear infinite}
+.fx2-sonar .ping{transform-origin:center;transform-box:fill-box;animation:fx2ping 4.5s ease-out infinite}
+@keyframes fx2spin{to{transform:rotate(360deg)}}
+@keyframes fx2ping{0%,8%{opacity:0;transform:scale(.4)}12%{opacity:1;transform:scale(1.4)}40%{opacity:.85;transform:scale(1)}100%{opacity:.2;transform:scale(1)}}
+
+/* ======================= NIGHT (Diligence Desk) ======================= */
+html[data-fx2=night]{--bg:#0b0a1f;--ink:#eceaff;--ink-2:#bdb8ea;--ink-3:#8f8bc0;--rule:rgba(190,180,255,.14);--rule-2:rgba(190,180,255,.24);
+  --glass-n:linear-gradient(160deg,rgba(40,34,104,.55),rgba(16,14,44,.62));--edge:rgba(160,145,255,.95);--m-off:rgba(255,255,255,.22);--m-on:#e8b44a;color-scheme:dark}
+html[data-fx2=night] body{background:#0b0a1f!important;color:var(--ink)}
+html[data-fx2=night] .fx2-bg i:nth-child(1){background:radial-gradient(closest-side,#3b2fb0,transparent);left:-10vmax;top:0}
+html[data-fx2=night] .fx2-bg i:nth-child(2){background:radial-gradient(closest-side,#0e6f8f,transparent);right:-12vmax;top:30vmax;opacity:.7}
+html[data-fx2=night] .fx2-bg i:nth-child(3){background:radial-gradient(closest-side,#5a1f7a,transparent);left:20vmax;bottom:-10vmax;opacity:.8}
+html[data-fx2=night] .fx2-bg i:nth-child(4){background:radial-gradient(closest-side,rgba(232,180,74,.35),transparent);right:10vmax;top:-10vmax;width:30vmax;height:30vmax}
+html[data-fx2=night] .fx2-spot{background:radial-gradient(closest-side,rgba(139,123,255,.16),transparent)}
+html[data-fx2=night] .fx2-intro{background:#0b0a1f;color:#eceaff}html[data-fx2=night] .fx2-intro em{color:#e8b44a}
+html[data-fx2=night] .card,html[data-fx2=night] .dcard,html[data-fx2=night] .lab{background:var(--glass-n)!important;border:1px solid var(--rule)!important;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);box-shadow:0 30px 60px -30px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)!important;color:var(--ink)}
+html[data-fx2=night] input,html[data-fx2=night] select,html[data-fx2=night] textarea{background:rgba(255,255,255,.05)!important;color:var(--ink)!important;border-color:var(--rule-2)!important}
+html[data-fx2=night] input::placeholder,html[data-fx2=night] textarea::placeholder{color:#7e7ab0}
+html[data-fx2=night] select option{background:#17143d;color:#eceaff}
+html[data-fx2=night] .btn{background:rgba(255,255,255,.06);color:var(--ink);border-color:var(--rule-2)}
+html[data-fx2=night] .btn.primary,html[data-fx2=night] .btn.ink{background:linear-gradient(135deg,#e8b44a,#ffd27a);color:#1b1846;border:0;box-shadow:0 10px 30px -10px rgba(232,180,74,.6)}
+html[data-fx2=night] .tag{background:rgba(255,255,255,.07);color:var(--ink-2);border-color:var(--rule)}
+html[data-fx2=night] svg text{fill:#c9c5f2}
+html[data-fx2=night] .mtab td,html[data-fx2=night] .mtab th,html[data-fx2=night] table td,html[data-fx2=night] table th{border-color:var(--rule)!important;color:var(--ink)}
+html[data-fx2=night] .labx,html[data-fx2=night] .mexp p{background:rgba(139,123,255,.08)!important;color:var(--ink-2)!important}
+html[data-fx2=night] .labk>div,html[data-fx2=night] .msl,html[data-fx2=night] .kpi{color:var(--ink)}
+html[data-fx2=night] .labk b,html[data-fx2=night] .hb b,html[data-fx2=night] .os-k b{color:#fff}
+html[data-fx2=night] .labk .pos{background:rgba(47,191,143,.14)!important;border-color:#2fbf8f!important}
+html[data-fx2=night] .labk .neg{background:rgba(255,122,89,.13)!important;border-color:#ff7a59!important}
+html[data-fx2=night] .hb>div,html[data-fx2=night] .fftrack,html[data-fx2=night] .sctrack{background:rgba(255,255,255,.07)!important}
+html[data-fx2=night] .log{background:rgba(5,4,18,.6)!important;color:#9de6c9;border-color:var(--rule)!important}
+html[data-fx2=night] .mtour{background:rgba(11,10,31,.75)!important}
+html[data-fx2=night] .mtour button,html[data-fx2=night] .labtabs button:not(:last-child),html[data-fx2=night] .scenb button{background:rgba(255,255,255,.05)!important;color:var(--ink)!important;border-color:var(--rule-2)!important}
+html[data-fx2=night] .labtabs button.on:not(:last-child),html[data-fx2=night] .scenb button.on{background:#eceaff!important;color:#1b1846!important}
+html[data-fx2=night] .msum,html[data-fx2=night] .labpitch,html[data-fx2=night] .labpick{background:linear-gradient(135deg,#2a2280,#120f38)!important}
+html[data-fx2=night] a{color:inherit}html[data-fx2=night] .srcs a,html[data-fx2=night] .prose a{color:#b7aaff}
+html[data-fx2=night] .sec-head h2,html[data-fx2=night] h2,html[data-fx2=night] h3{color:#f4f2ff}
+html[data-fx2=night] h2 em,html[data-fx2=night] h1 em{background:linear-gradient(90deg,#b7aaff,#5fd6ff,#e8b44a,#b7aaff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fx2shine 8s linear infinite}
+@keyframes fx2shine{to{background-position:300% 0}}
+html[data-fx2=night] .eyebrow{color:#8f8bc0}html[data-fx2=night] .eyebrow b{color:#e8b44a}
+html[data-fx2=night] details{border-color:var(--rule)!important}html[data-fx2=night] summary{color:var(--ink)}
+html[data-fx2=night] footer,html[data-fx2=night] .foot{background:transparent!important;color:var(--ink-3);border-color:var(--rule)!important}
+
+/* ======================= SUNRISE (MediBridge) ======================= */
+html[data-fx2=sunrise]{--edge:rgba(255,90,54,.9);--m-off:rgba(22,33,58,.18);--m-on:#ff5a36}
+html[data-fx2=sunrise] body{background:#fbf4ec!important}
+html[data-fx2=sunrise] .fx2-bg{opacity:.75}
+html[data-fx2=sunrise] .fx2-bg i:nth-child(1){background:radial-gradient(closest-side,#ffc2ab,transparent);left:-12vmax;top:-6vmax}
+html[data-fx2=sunrise] .fx2-bg i:nth-child(2){background:radial-gradient(closest-side,#bfe9e1,transparent);right:-14vmax;top:24vmax}
+html[data-fx2=sunrise] .fx2-bg i:nth-child(3){background:radial-gradient(closest-side,#ffe2a8,transparent);left:18vmax;bottom:-14vmax}
+html[data-fx2=sunrise] .fx2-bg i:nth-child(4){background:radial-gradient(closest-side,#ffd0dd,transparent);right:20vmax;top:-12vmax;width:34vmax;height:34vmax}
+html[data-fx2=sunrise] .fx2-spot{background:radial-gradient(closest-side,rgba(255,120,80,.13),transparent)}
+html[data-fx2=sunrise] .fx2-intro{background:#fbf4ec;color:#16213a}html[data-fx2=sunrise] .fx2-intro em{color:#ff5a36}
+html[data-fx2=sunrise] .card{background:linear-gradient(160deg,rgba(255,255,255,.82),rgba(255,250,244,.6))!important;backdrop-filter:blur(16px) saturate(130%);-webkit-backdrop-filter:blur(16px) saturate(130%);border:1px solid rgba(255,255,255,.9)!important;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 30px 60px -36px rgba(120,60,30,.35)!important}
+html[data-fx2=sunrise] h1 em,html[data-fx2=sunrise] h2 em{background:linear-gradient(90deg,#ff5a36,#ff9a6b,#2aa198,#ff5a36);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fx2shine 9s linear infinite}
+html[data-fx2=sunrise] .card.dest{overflow:hidden}
+html[data-fx2=sunrise] .card.dest svg,html[data-fx2=sunrise] .card.dest .art{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+html[data-fx2=sunrise] .card.dest:hover svg{transform:scale(1.08) translateY(-4px)}
+.fx2-wave{display:block;width:100%;height:60px;margin:-10px 0}
+.fx2-wave path{animation:fx2wave 9s ease-in-out infinite alternate}
+@keyframes fx2wave{to{d:path("M0 30 C 240 60, 480 0, 720 30 S 1200 60, 1440 30")}}
+
+/* ======================= STUDIO (portfolio) ======================= */
+html[data-fx2=studio]{--edge:rgba(38,67,214,.85);--m-off:rgba(22,33,58,.18);--m-on:#2643d6}
+html[data-fx2=studio] .fx2-bg{opacity:.5}
+html[data-fx2=studio] .fx2-bg i:nth-child(1){background:radial-gradient(closest-side,#c9d3ff,transparent);left:-10vmax;top:-10vmax}
+html[data-fx2=studio] .fx2-bg i:nth-child(2){background:radial-gradient(closest-side,#ffd9cc,transparent);right:-12vmax;top:30vmax}
+html[data-fx2=studio] .fx2-bg i:nth-child(3){background:radial-gradient(closest-side,#fff0bf,transparent);left:20vmax;bottom:-14vmax}
+html[data-fx2=studio] .fx2-bg i:nth-child(4){display:none}
+html[data-fx2=studio] .fx2-spot{background:radial-gradient(closest-side,rgba(38,67,214,.09),transparent)}
+html[data-fx2=studio] .fx2-intro{background:#16213a;color:#fff}html[data-fx2=studio] .fx2-intro em{color:#ffc93c}
+html[data-fx2=studio] .mini{transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .4s}
+html[data-fx2=studio] .mini:hover{box-shadow:0 30px 60px -30px rgba(22,33,58,.35)}
+
+@media(prefers-reduced-motion:reduce){.fx2-bg i,.fx2-intro,.fx2-intro b,.fx2-sonar *,h1 em,h2 em,.fx2-wave path{animation:none!important}.fx2-intro{display:none}}
+/* generated: light surfaces -> glass */
+html[data-fx2=night] .btn,
+html[data-fx2=night] .card,
+html[data-fx2=night] .chip,
+html[data-fx2=night] .claim,
+html[data-fx2=night] .cltxt,
+html[data-fx2=night] .cmp-row .b,
+html[data-fx2=night] .dcard,
+html[data-fx2=night] .dcard .hd i,
+html[data-fx2=night] .deal,
+html[data-fx2=night] .deal select,
+html[data-fx2=night] .dept,
+html[data-fx2=night] .err,
+html[data-fx2=night] .fftrack,
+html[data-fx2=night] .field input,
+html[data-fx2=night] .field select,
+html[data-fx2=night] .field textarea,
+html[data-fx2=night] .fivec div,
+html[data-fx2=night] .flag,
+html[data-fx2=night] .gaugebar,
+html[data-fx2=night] .hb>div,
+html[data-fx2=night] .kpi,
+html[data-fx2=night] .kv div,
+html[data-fx2=night] .lab,
+html[data-fx2=night] .labin,
+html[data-fx2=night] .labk .neg,
+html[data-fx2=night] .labk .pos,
+html[data-fx2=night] .labk>div,
+html[data-fx2=night] .labrank>div,
+html[data-fx2=night] .labtabs button,
+html[data-fx2=night] .labx,
+html[data-fx2=night] .ladder span,
+html[data-fx2=night] .log,
+html[data-fx2=night] .matrix,
+html[data-fx2=night] .meter,
+html[data-fx2=night] .mtour button,
+html[data-fx2=night] .mtour button span,
+html[data-fx2=night] .plan,
+html[data-fx2=night] .pxbar i,
+html[data-fx2=night] .qoelist label,
+html[data-fx2=night] .rbar,
+html[data-fx2=night] .scenb button,
+html[data-fx2=night] .scn,
+html[data-fx2=night] .sctrack,
+html[data-fx2=night] .search,
+html[data-fx2=night] .seg,
+html[data-fx2=night] .seg button[aria-pressed="true"],
+html[data-fx2=night] .sk,
+html[data-fx2=night] .stage,
+html[data-fx2=night] .status,
+html[data-fx2=night] .sub .b,
+html[data-fx2=night] .tabs button[aria-selected="true"],
+html[data-fx2=night] .tag,
+html[data-fx2=night] .tag.amber,
+html[data-fx2=night] .tag.blue,
+html[data-fx2=night] .tag.green,
+html[data-fx2=night] .tag.red,
+html[data-fx2=night] .x,
+html[data-fx2=night] tr.row:hover,
+html[data-fx2=night] tr.sel{background:var(--glass-n)!important;}
+html[data-fx2=night] .err,
+html[data-fx2=night] .ff em,
+html[data-fx2=night] .flag,
+html[data-fx2=night] .hb>span,
+html[data-fx2=night] .labd,
+html[data-fx2=night] .labk b,
+html[data-fx2=night] .labrank em,
+html[data-fx2=night] .labtabs button:last-child,
+html[data-fx2=night] .labx,
+html[data-fx2=night] .legend2,
+html[data-fx2=night] .mexp p,
+html[data-fx2=night] .msl span,
+html[data-fx2=night] .mtab td:first-child,
+html[data-fx2=night] .mtab tr.tot td,
+html[data-fx2=night] .scdot b,
+html[data-fx2=night] .tag.green,
+html[data-fx2=night] .tag.red,
+html[data-fx2=night] .vtag.amber{color:var(--ink)!important;}
+html[data-fx2=night] .cal li,
+html[data-fx2=night] .cl-row,
+html[data-fx2=night] .err,
+html[data-fx2=night] .ews li,
+html[data-fx2=night] .kpirow,
+html[data-fx2=night] .lab,
+html[data-fx2=night] .labk .neg,
+html[data-fx2=night] .labk>div,
+html[data-fx2=night] .labtabs button,
+html[data-fx2=night] .labtabs button:last-child,
+html[data-fx2=night] .metric,
+html[data-fx2=night] .mtab td,
+html[data-fx2=night] .mtab th,
+html[data-fx2=night] .mtour button,
+html[data-fx2=night] .qi,
+html[data-fx2=night] .qoelist label,
+html[data-fx2=night] .rlist li,
+html[data-fx2=night] .scenb button,
+html[data-fx2=night] .srcs a,
+html[data-fx2=night] td{border-color:var(--rule)!important;}
