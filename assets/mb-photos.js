@@ -15,8 +15,8 @@
     if (!cache.has(key)) cache.set(key, (async () => {
       for (const t of [FIX[c] || c, `${c}, ${country}`, country]) {
         try { const d = await sum(t); const img = (d.originalimage || d.thumbnail || {}).source; if (img && d.type !== "disambiguation") {
-          const big = d.thumbnail ? d.thumbnail.source.replace(/\/(\d+)px-/, "/1600px-") : img;
-          return { img: (d.originalimage && d.originalimage.width < 1600) ? img : big, thumb: d.thumbnail ? d.thumbnail.source.replace(/\/(\d+)px-/, "/480px-") : img, lat: d.coordinates && d.coordinates.lat, lon: d.coordinates && d.coordinates.lon, url: d.content_urls && d.content_urls.desktop.page, title: d.title }; } } catch (e) {}
+          const big = d.thumbnail ? d.thumbnail.source.replace(/\/(\d+)px-/, "/1280px-") : img;
+          return { img: (d.originalimage && d.originalimage.width < 1280) ? img : big, thumb: d.thumbnail ? d.thumbnail.source.replace(/\/(\d+)px-/, "/500px-") : img, lat: d.coordinates && d.coordinates.lat, lon: d.coordinates && d.coordinates.lon, url: d.content_urls && d.content_urls.desktop.page, title: d.title }; } } catch (e) {}
       }
       return null;
     })());
@@ -33,7 +33,7 @@
     if (!e.isIntersecting) return; const im = e.target; io.unobserve(im);
     const [city, country] = im.dataset.ph.split("|"), d = await info(city, country); if (!d) return;
     const big = im.closest(".d-art, .dd-hero") && !im.closest(".cmpgrid");
-    im.onload = () => im.classList.add("on"); im.src = big ? d.img : d.thumb; im.title = "Photo: Wikimedia Commons";
+    im.onload = () => im.classList.add("on"); im.onerror = () => { if (!im.dataset.r) { im.dataset.r = 1; im.src = d.img; } }; im.src = big ? d.img : d.thumb; im.title = "Photo: Wikimedia Commons";
   }), { rootMargin: "300px" });
   const scan = () => document.querySelectorAll("img.mb-ph:not([data-seen])").forEach((im) => { im.dataset.seen = 1; io.observe(im); });
 
@@ -45,7 +45,7 @@
   const pin = (label, hot) => L.divIcon({ className: "mb-pin" + (hot ? " hot" : ""), html: `<span>${label}</span><i></i>`, iconSize: null, iconAnchor: [0, 0] });
   function mapIn(host) {
     const m = L.map(host, { scrollWheelZoom: false, worldCopyJump: true, zoomControl: true, attributionControl: true }).setView([30, 40], 2);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", { maxZoom: 18, subdomains: "abcd", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a> · photos Wikimedia Commons' }).addTo(m);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · photos Wikimedia Commons', className: "mb-tiles" }).addTo(m);
     return m;
   }
   const popup = (d, title, sub, btn) => `<div class="mb-pop">${d && d.thumb ? `<img src="${d.thumb}" alt="">` : ""}<b>${title}</b><span>${sub}</span>${btn || ""}</div>`;
