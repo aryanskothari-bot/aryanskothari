@@ -16,7 +16,7 @@
 <header class="top dark">
   <div class="wrap">
     <a class="brand" href="#top"><i class="logo">⬡</i>Diligence Desk</a>
-    <nav aria-label="Sections"><a href="#sourcing" data-go="sourcing">Deal sourcing</a><a href="#company" data-go="company">Company DD</a><a href="#stock" data-go="stock">Stock DD</a><a href="#firm">The firm</a><a href="#plans">Plans</a></nav>
+    <nav aria-label="Sections"><a href="#sourcing" data-go="sourcing">Deal sourcing</a><a href="#company" data-go="company">Company DD</a><a href="#stock" data-go="stock">Stock DD</a><a href="#credit" data-go="credit">Credit DD</a><a href="#firm">The firm</a><a href="#plans">Plans</a></nav>
     <span class="sp"></span>
     <span class="status" data-status>Live web data</span>
     <a class="back" href="index.html">← Aryan's portfolio</a>
@@ -30,13 +30,14 @@
   <div class="glow" aria-hidden="true"></div>
   <div class="wrap">
     <div class="hcopy">
-      <p class="eyebrow"><b>AI due-diligence firm</b> · 3 desks · 16 agents · live sources</p>
+      <p class="eyebrow"><b>AI due-diligence firm</b> · 4 desks · 21 agents · live sources</p>
       <h1 id="hTitle">From first look to <em>investment committee.</em></h1>
       <p class="lead" id="hLead">Source buyers and targets across Europe, run a full 12-department due diligence on any company, or stress-test a listed stock for the next six months.</p>
       <div class="tabs" role="tablist" aria-label="Desks">
         <button role="tab" data-tab="sourcing" aria-selected="true"><span>01</span>Deal sourcing</button>
-        <button role="tab" data-tab="company" aria-selected="false"><span>02</span>Company due diligence</button>
-        <button role="tab" data-tab="stock" aria-selected="false"><span>03</span>Stock due diligence</button>
+        <button role="tab" data-tab="company" aria-selected="false"><span>02</span>Company DD</button>
+        <button role="tab" data-tab="stock" aria-selected="false"><span>03</span>Stock DD</button>
+        <button role="tab" data-tab="credit" aria-selected="false"><span>04</span>Credit DD</button>
       </div>
 
       <!-- search boxes, one per desk -->
@@ -73,6 +74,23 @@
         <button class="chip" data-cx="Believe|Warner Music Group">Believe ← Warner</button>
         <button class="chip" data-cx="Ipsen">Ipsen</button>
         <button class="chip" data-cx="Mistral AI">Mistral AI</button>
+      </div>
+      <form class="search fsearch" id="fForm" role="search" data-for="credit" hidden>
+        <label class="sr" for="fCo">Borrower</label>
+        <input id="fCo" autocomplete="off" placeholder="Borrower, e.g. Atos, Casino, Vallourec" required>
+        <label class="sr" for="fAmt">New facility (millions)</label>
+        <span class="unitwrap"><input id="fAmt" class="short" type="number" min="1" step="1" value="250" title="New facility, millions"><span class="unit">m</span></span>
+        <label class="sr" for="fType">Facility type</label>
+        <select id="fType" class="fsel"><option>Term loan B</option><option>Term loan A</option><option>Revolving credit facility</option><option>Unitranche</option><option>Senior secured notes</option><option>Senior unsecured notes</option><option>Subordinated / mezzanine</option></select>
+        <label class="sr" for="fTen">Tenor (years)</label>
+        <input id="fTen" class="tiny" type="number" min="1" max="10" value="5" title="Tenor, years">
+        <button class="btn gold" id="fRun" type="submit">Underwrite →</button>
+      </form>
+      <div class="examples" data-for="credit" hidden><span>Try</span>
+        <button class="chip" data-fx="Atos|300|Term loan B|5">Atos · €300m TLB</button>
+        <button class="chip" data-fx="Vallourec|200|Revolving credit facility|3">Vallourec · RCF</button>
+        <button class="chip" data-fx="Picard Surgelés|150|Unitranche|6">Picard · unitranche</button>
+        <button class="chip" data-fx="Air France-KLM|500|Senior unsecured notes|5">Air France-KLM · notes</button>
       </div>
       <div class="examples" data-for="stock" hidden><span>Try</span>
         <button class="chip" data-kx="AAPL">Apple</button>
@@ -143,6 +161,7 @@
     <div id="cOut" style="margin-top:16px">
       <div class="card empty"><h3>Which company are we diligencing?</h3><p>Type a target above. Optionally add the buyer, so synergies and integration are written for that deal.</p></div>
     </div>
+    <div id="cAsk" hidden></div>
     <div class="card pad" id="pipeCard" style="margin-top:16px">
       <div class="bar"><div><p class="eyebrow"><b>Deal pipeline</b> · saved on this device</p><h3 style="font-size:22px;margin-top:4px">My deals and post-closing monitoring</h3></div><span class="sp"></span><button class="btn sm" id="pipeCsv" type="button">Export CSV</button></div>
       <div id="pipeList"></div>
@@ -160,10 +179,25 @@
     <div id="kOut" style="margin-top:16px">
       <div class="card empty"><h3>Which stock?</h3><p>Type a ticker (AAPL, MC.PA, SAP.DE, RELIANCE.NS) or a company name above.</p></div>
     </div>
+    <div id="kAsk" hidden></div>
   </div>
 </section>
 
 <!-- ================= THE FIRM ================= -->
+<!-- ================= DESK 4: CREDIT DD ================= -->
+<section class="desk" id="d-credit" data-desk="credit" hidden>
+  <div class="wrap" id="f-app">
+    <div class="sec-head"><div><p class="eyebrow"><b>Desk 04</b> · Credit due diligence</p><h2>Will we get our money <em>back?</em></h2></div><p>Five credit agents rebuild the capital structure, run the ratios, give a shadow rating, price the expected loss, stress the covenants, walk the recovery waterfall at default and scan the news for early-warning signals. The credit committee decides and writes the default pre-mortem.</p></div>
+    <div class="board kb" id="fBoard"></div>
+    <div class="log" id="fLog" hidden></div>
+    <div id="fMsg"></div>
+    <div id="fOut" style="margin-top:16px">
+      <div class="card empty"><h3>Who is borrowing?</h3><p>Type the borrower, the size and type of the new facility and its tenor. Works best for companies with public accounts or rated debt.</p></div>
+    </div>
+    <div id="fAsk" hidden></div>
+  </div>
+</section>
+
 <section class="sec" id="firm">
   <div class="wrap">
     <div class="sec-head"><div><p class="eyebrow">The firm</p><h2>Built like a <em>due-diligence house.</em></h2></div><p>Every department is its own agent with its own brief, sources and output, the way a transaction-services team splits the work.</p></div>
@@ -207,6 +241,7 @@
 <script src="assets/dd-sourcing.js"></script>
 <script src="assets/dd-company.js"></script>
 <script src="assets/dd-stock.js"></script>
+<script src="assets/dd-credit.js"></script>
 <script src="assets/dd-business.js"></script>
 <script type="module" src="assets/dd-3d.js"></script>
 </body>
