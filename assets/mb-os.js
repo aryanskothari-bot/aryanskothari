@@ -136,12 +136,12 @@ Return ONLY JSON: {"phrases":[{"en":"English","tr":"translation","say":"simple p
   /* ---------------- BUSINESS TOOLS ---------------- */
   const B = {};
   const BIN = { pat0: ["Patients booked, year 1", 300, 20000, 50, ""], grow: ["Patient growth a year", 0.2, 3, 0.05, "%"], aov: ["Average package value", 2000, 25000, 250, "$"], take: ["Marketplace take rate", 0.05, 0.25, 0.005, "%"], att: ["Add-on revenue per patient (insurance, financing, travel)", 0, 1500, 25, "$"], emp: ["Employer & insurer contracts, year 1", 0, 100, 1, ""], empG: ["Contract growth a year", 0, 3, 0.05, "%"], empV: ["Fees per contract a year", 10000, 400000, 5000, "$"], clin: ["Clinics on paid SaaS, year 1", 0, 500, 5, ""], clinG: ["Clinic growth a year", 0, 3, 0.05, "%"], saas: ["SaaS fee per clinic a year", 1000, 40000, 500, "$"], cac: ["Cost to acquire a patient", 50, 2500, 25, "$"], opex: ["Fixed costs, year 1", 200000, 10000000, 100000, "$"] };
-  const BV0 = { pat0: 1200, grow: 1.1, aov: 7500, take: 0.12, att: 300, emp: 4, empG: 1.2, empV: 60000, clin: 40, clinG: 1.0, saas: 6000, cac: 280, opex: 1500000 };
-  const BV = { ...store.get("mb_biz", BV0) };
+  const BV0 = { pat0: 2000, grow: 1.5, aov: 7500, take: 0.12, att: 300, emp: 6, empG: 1.4, empV: 80000, clin: 60, clinG: 1.0, saas: 6000, cac: 280, opex: 1500000 };
+  const BV = { ...BV0, ...store.get("mb_biz2", {}) };
   function proj(v) {
     const Y = []; let pat = v.pat0, emp = v.emp, cl = v.clin, opex = v.opex;
     for (let y = 1; y <= 6; y++) {
-      if (y > 1) { pat *= 1 + v.grow * Math.pow(0.78, y - 2); emp *= 1 + v.empG * Math.pow(0.8, y - 2); cl *= 1 + v.clinG * Math.pow(0.8, y - 2); opex *= 1.45; }
+      if (y > 1) { pat *= 1 + v.grow * Math.pow(0.85, y - 2); emp *= 1 + v.empG * Math.pow(0.8, y - 2); cl *= 1 + v.clinG * Math.pow(0.8, y - 2); opex *= 1.45; }
       const gmv = pat * v.aov, mkt = gmv * v.take, add = pat * v.att, ent = emp * v.empV, sw = cl * v.saas, rev = mkt + add + ent + sw, gp = mkt * 0.92 + add * 0.6 + ent * 0.8 + sw * 0.85, cac = pat * v.cac * Math.pow(0.9, y - 1), ebitda = gp - cac - opex;
       Y.push({ y, pat, gmv, mkt, add, ent, sw, rev, gp, cac, opex, ebitda });
     }
@@ -155,7 +155,7 @@ Return ONLY JSON: {"phrases":[{"en":"English","tr":"translation","say":"simple p
       return kp([["Revenue in year 6", big(last.rev), `${Math.round(last.pat).toLocaleString("en-US")} patients · GMV ${big(last.gmv)}`], ["$100M revenue", hit ? "Year " + hit.y : "not reached", hit ? "on these assumptions" : "push growth, B2B or take rate", hit ? "pos" : "neg"], ["Profitable from", be ? "Year " + be.y : "not in 6 years", "EBITDA positive", be ? "pos" : "neg"], ["LTV / CAC", (L / v.cac).toFixed(1) + "x", `${usd(L)} lifetime gross profit per patient`, L / v.cac >= 3 ? "pos" : "neg"]])
         + `<div class="os-bars">${Y.map((r, i) => `<div><div class="os-col" style="height:${(r.rev / mx) * 100}%">${seg.map(([k, , c]) => `<i style="flex:${Math.max(r[k], 1e-6)};background:${c};animation-delay:${i * 0.08}s"></i>`).join("")}</div><b style="bottom:calc(${(r.rev / mx) * 100}% + 4px)">${big(r.rev)}</b><span>Y${r.y}</span><em class="${r.ebitda >= 0 ? "pos" : "neg"}">${big(r.ebitda)}</em></div>`).join("")}<div class="os-100" style="bottom:${Math.min(100, (1e8 / mx) * 100)}%;${1e8 > mx ? "display:none" : ""}"><span>$100M</span></div></div>
         <div class="os-leg">${seg.map(([, l, c]) => `<span><i style="background:${c}"></i>${l}</span>`).join("")}<span>Bottom figure = EBITDA</span></div>
-        <p class="os-x">Four revenue lines, one patient base. The marketplace commission funds acquisition; <b>employer and insurer contracts</b> bring patients with no ad spend and are what make $100M credible; clinic SaaS (booking, CRM, aftercare tools) adds recurring revenue that does not depend on patient volume. Growth slows each year (−22% decay) so the curve stays realistic.</p>`;
+        <p class="os-x">Four revenue lines, one patient base. The marketplace commission funds acquisition; <b>employer and insurer contracts</b> bring patients with no ad spend and are what make $100M credible; clinic SaaS (booking, CRM, aftercare tools) adds recurring revenue that does not depend on patient volume. Growth slows each year (−15% decay) so the curve stays realistic.</p>`;
     } };
   B.market = { name: "Market sizing", icon: "🌍", keys: ["tamP", "tamV", "samS", "somS"], inputs: { tamP: ["Medical travellers worldwide a year (m)", 5, 40, 0.5, "m"], tamV: ["Average spend per trip", 2000, 15000, 250, "$"], samS: ["Share in our corridors (Europe, US, Gulf → TR, ES, PL, HU, MX, TH, IN)", 0.05, 0.6, 0.01, "%"], somS: ["Share we can win in 6 years", 0.005, 0.15, 0.005, "%"] },
     v0: { tamP: 20, tamV: 6000, samS: 0.3, somS: 0.03 },
@@ -204,10 +204,10 @@ Return ONLY JSON: {"phrases":[{"en":"English","tr":"translation","say":"simple p
         <div class="os-biz${b.keys.length ? "" : " full"}">${b.keys.length ? `<div class="os-in">${b.keys.map((k) => { const d = inp[k]; return `<label class="os-sl"><span>${esc(d[0])}</span><b data-o="${k}">${fmtv(d, v[k])}</b><input type="range" data-k="${k}" min="${d[1]}" max="${d[2]}" step="${d[3]}" value="${v[k]}"></label>`; }).join("")}${cur === "growth" ? `<div class="os-pre"><button data-pre="lean" type="button">Lean</button><button data-pre="base" type="button">Base</button><button data-pre="b2b" type="button">B2B-led</button></div>` : ""}</div>` : ""}<div class="os-bout" id="bizOut">${b.render(v)}</div></div>`;
       if (b.after) b.after();
     }
-    root.oninput = (e) => { const k = e.target.dataset.k; if (!k) return; const b = B[cur], inp = b.inputs || BIN, v = cur === "growth" ? BV : BSTATE[cur]; v[k] = +e.target.value; root.classList.add("still"); root.querySelector(`[data-o="${k}"]`).textContent = fmtv(inp[k], v[k]); $("bizOut").innerHTML = b.render(v); if (cur === "growth") store.set("mb_biz", BV); };
+    root.oninput = (e) => { const k = e.target.dataset.k; if (!k) return; const b = B[cur], inp = b.inputs || BIN, v = cur === "growth" ? BV : BSTATE[cur]; v[k] = +e.target.value; root.classList.add("still"); root.querySelector(`[data-o="${k}"]`).textContent = fmtv(inp[k], v[k]); $("bizOut").innerHTML = b.render(v); if (cur === "growth") store.set("mb_biz2", BV); };
     root.onclick = (e) => {
       const t = e.target.closest("[data-b]"); if (t) { cur = t.dataset.b; draw(); return; }
-      const p = e.target.closest("[data-pre]"); if (p) { const P = { lean: { ...BV0, pat0: 600, grow: 0.8, emp: 1, clin: 15, opex: 700000 }, base: BV0, b2b: { ...BV0, emp: 10, empG: 1.5, empV: 120000, clin: 80 } }; Object.assign(BV, P[p.dataset.pre]); store.set("mb_biz", BV); draw(); }
+      const p = e.target.closest("[data-pre]"); if (p) { const P = { lean: { ...BV0, pat0: 600, grow: 0.8, emp: 1, clin: 15, opex: 700000 }, base: BV0, b2b: { ...BV0, emp: 10, empG: 1.5, empV: 120000, clin: 80 } }; Object.assign(BV, P[p.dataset.pre]); store.set("mb_biz2", BV); draw(); }
     };
     draw();
   }
