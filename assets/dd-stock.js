@@ -83,7 +83,7 @@ Return ONLY JSON: {"company":{"sector":"","summary":"max 35 words"},"fundamental
       DD.errTo("kMsg", e.message || "Something went wrong.", run);
       if (!S.k) $("kOut").innerHTML = ""; else render();
     }
-    busy = false; $("kRun").disabled = false; DD.pulse("done");
+    busy = false; $("kRun").disabled = false; DD.pulse("done"); if (S && S.k) window.dispatchEvent(new CustomEvent("dd:stock-done", { detail: S }));
   }
 
   function clean(r, price) {

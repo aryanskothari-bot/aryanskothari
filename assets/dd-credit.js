@@ -87,7 +87,7 @@ Return ONLY JSON: {"decision":"Approve|Approve with conditions|Decline","headlin
       DD.errTo("fMsg", e.message || "Something went wrong.", e.stop ? null : run);
       if (!S.m) $("fOut").innerHTML = ""; else render();
     }
-    busy = false; $("fRun").disabled = false; DD.pulse("done");
+    busy = false; $("fRun").disabled = false; DD.pulse("done"); if (S && S.m) window.dispatchEvent(new CustomEvent("dd:credit-done", { detail: S }));
   }
 
   /* ---------- never leave a gap: second targeted search, then labelled estimates ---------- */

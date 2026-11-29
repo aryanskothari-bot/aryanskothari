@@ -51,7 +51,7 @@ Return ONLY JSON: {"candidates":[{"name":"","type":"strategic|PE|infra|sovereign
     r=await ask(`European M&A scoring agent. Score each candidate from 0 to 100 on eight pillars (regulatory: higher = easier antitrust/FDI). Subject: ${co} (${buyers?"seller":"acquirer"}). Candidates: ${JSON.stringify(S.cands.map(c=>({name:c.name,type:c.type,rationale:c.rationale})))}.
 Return ONLY JSON: {"scored":[{"name":"","scores":{"strategic":0,"capacity":0,"accretion":0,"synergy":0,"regulatory":0,"cultural":0,"precedent":0,"timing":0},"thesis":"max 24 words","risk":"max 18 words"}]}. Spread the scores; do not cluster.`);
     S.cands.forEach((c,i)=>{const s=(r.data.scored||[]).find(x=>x.name===c.name)||(r.data.scored||[])[i];if(s){c.scores=s.scores;c.thesis=s.thesis;c.risk=s.risk}});
-    log("Scoring agent: done. Click a row to inspect, or draft the memo.");pipe(-1,3);render();
+    log("Scoring agent: done. Click a row to inspect, or draft the memo.");pipe(-1,3);render();window.dispatchEvent(new CustomEvent("dd:sourcing-done",{detail:S}));
   }catch(e){pipe(-1,S.cands.length?2:S.profile?1:0);err(e.message||"Something went wrong.",true);if(!S.profile)$("out").innerHTML=""}
   busy=false;$("run").disabled=false;
 }
