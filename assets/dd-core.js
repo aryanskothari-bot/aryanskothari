@@ -108,7 +108,7 @@ Return ONLY JSON: {"answer":"","confidence":"high|medium|low","follow_ups":["2 s
       if (!isFinite(target) || target === 0) return;
       const t0 = performance.now(), dur = 900 + Math.random() * 300;
       el.dataset.counted = txt;
-      const step = (now) => { const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3), v = target * e; el.textContent = pre + v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + post; if (p < 1) requestAnimationFrame(step); else { el.textContent = txt; el.dataset.counted = txt; } };
+      const step = (now) => { const p = Math.max(0, Math.min(1, (now - t0) / dur)), e = 1 - Math.pow(1 - p, 3), v = target * e; el.textContent = pre + v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + post; if (p < 1) requestAnimationFrame(step); else { el.textContent = txt; el.dataset.counted = txt; } };
       requestAnimationFrame(step);
     });
   }
