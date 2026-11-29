@@ -9,6 +9,7 @@
   const P = (v, d = 1) => (v == null || !isFinite(v) ? "n/a" : (v > 0 ? "+" : "") + (v * 100).toFixed(d) + "%");
   const pct = (v, d = 1) => (v == null || !isFinite(v) ? "n/a" : (v * 100).toFixed(d) + "%");
   const x = (v, d = 1) => (v == null || !isFinite(v) ? "n/a" : v.toFixed(d) + "x");
+  const lv = (v) => (v == null || !isFinite(v) ? "n/a" : v < 0 ? "net cash" : v.toFixed(1) + "x");
   const SYM = { EUR: "€", USD: "$", GBP: "£", INR: "₹", JPY: "¥" };
   const mk = (cur) => (v) => (v == null || !isFinite(v) ? "n/a" : (v < 0 ? "−" : "") + (SYM[cur] || (cur ? cur + " " : "€")) + (Math.abs(v) >= 1000 ? (Math.abs(v) / 1000).toFixed(1) + "bn" : Math.abs(v) >= 10 ? Math.round(Math.abs(v)) + "m" : Math.abs(v).toFixed(1) + "m"));
   const money = (cur, v, dp = 2) => (v == null || !isFinite(v) ? "n/a" : (SYM[cur] || (cur ? cur + " " : "")) + v.toLocaleString("en-US", { maximumFractionDigits: dp }));
@@ -193,7 +194,7 @@
      ========================================================= */
   window.addEventListener("dd:stock-done", (ev) => {
     const S = ev.detail, k = S.k, q = S.q, sc = ((S.r || {}).scenarios) || {}, cur = q.currency || "", px = k.last;
-    const pe0 = num(String(((S.r || {}).fundamentals || {}).metrics ? S.r.fundamentals.metrics.pe : "").replace(/[^\d.]/g, "")) || 20;
+    const peM = String((((S.r || {}).fundamentals || {}).metrics || {}).pe || "").match(/\d+(?:\.\d+)?/), peR = peM ? +peM[0] : null, pe0 = peR && peR >= 4 && peR <= 150 ? peR : 20;
     const t = (s, d) => num((sc[s] || {}).target) || px * d;
     const V0 = { pBull: num((sc.bull || {}).prob) ?? 0.25, pBase: num((sc.base || {}).prob) ?? 0.5, pBear: num((sc.bear || {}).prob) ?? 0.25, tBull: t("bull", 1.2), tBase: t("base", 1.03), tBear: t("bear", 0.82), pe: clamp(pe0, 3, 120), req: 0.09, tg: 0.025, yrs: 10, conv: 0.9, cons: 0.08, acct: 100000, risk: 0.01, stop: clamp(+(k.vol * Math.sqrt(21 / 252) * 1.5).toFixed(3), 0.03, 0.4), horizon: 10 };
     const V = { ...V0 }, f = (v) => money(cur, v, v < 100 ? 2 : 0);
@@ -244,8 +245,8 @@
       tools: [
         { id: "dl", name: "Deleveraging model", icon: "📉", keys: ["g", "shock", "capex", "tax", "rate", "sweep", "years"], desc: "Follow the cash: EBITDA pays interest, tax and capex; what is left repays debt. Add a shock to see how fast leverage comes back down.",
           calc: (v) => { const R = proj(v), last = R.at(-1), y3 = R.find((r) => r.nlev <= 3);
-            return kpis([["Leverage today", x(M.nlev ?? (debt0 - cash0) / e0)], [`Leverage in year ${v.years}`, x(last.nlev), last.nlev < (M.nlev || 99) ? "deleveraging" : "re-leveraging", last.nlev < (M.nlev || 99) ? "pos" : "neg"], ["Debt left at maturity", fm(last.d), P(last.d / debt0 - 1) + " vs today"], ["Below 3.0x", y3 ? "Year " + y3.t : "not reached", "investment-grade style"]])
-              + explain(`Each year ${fm(R[0].e)} of EBITDA turns into ${fm(R[0].fcf)} of free cash after ${fm(R[0].int)} of interest, tax and capex. Using ${pct(v.sweep, 0)} of it to repay debt takes net leverage from ${x(M.nlev ?? (debt0 - cash0) / e0)} to <b>${x(last.nlev)}</b>. ${last.d > debt0 * 0.6 ? "Most of the debt is still there at maturity, so repayment depends on refinancing." : "The company can largely repay from its own cash flow."}`)
+            return kpis([["Leverage today", x(M.nlev ?? (debt0 - cash0) / e0)], [`Leverage in year ${v.years}`, lv(last.nlev), last.nlev < (M.nlev || 99) ? "deleveraging" : "re-leveraging", last.nlev < (M.nlev || 99) ? "pos" : "neg"], ["Debt left at maturity", fm(last.d), P(last.d / debt0 - 1) + " vs today"], ["Below 3.0x", (M.nlev ?? 9) <= 3 ? "already" : y3 ? "Year " + y3.t : "not reached", "investment-grade style"]])
+              + explain(`Each year ${fm(R[0].e)} of EBITDA turns into ${fm(R[0].fcf)} of free cash after ${fm(R[0].int)} of interest, tax and capex. Using ${pct(v.sweep, 0)} of it to repay debt takes net leverage from ${lv(M.nlev ?? (debt0 - cash0) / e0)} to <b>${lv(last.nlev)}</b>. ${last.d > debt0 * 0.6 ? "Most of the debt is still there at maturity, so repayment depends on refinancing." : "The company can largely repay from its own cash flow."}`)
               + line([{ label: "Net debt / EBITDA", pts: R.map((r) => r.nlev), color: "#5b4cf0" }, { label: "Interest cover", pts: R.map((r) => Math.min(r.icr, 20)), color: "#2fbf8f" }], R.map((r) => "Y" + r.t), { hline: v.covL, hlabel: `covenant ${x(v.covL)}`, fmt: (z) => z.toFixed(1) + "x" }); } },
         { id: "cov", name: "Covenant headroom", icon: "🧱", keys: ["covL", "covI", "shock", "g"], desc: "Headroom is how far EBITDA can fall before a covenant breaks. Lenders want at least 25–30%.",
           calc: (v) => { const R = proj(v), minL = Math.min(...R.map((r) => r.headL)), minI = Math.min(...R.map((r) => r.headI)), bad = R.find((r) => r.headL < 0 || r.headI < 0);
@@ -259,8 +260,8 @@
               + line([{ label: "Yield at each price", pts: b.curve.map((c) => c.y * 100), color: "#5b4cf0" }], b.curve.map((c) => String(c.p)), { fmt: (z) => z.toFixed(1) + "%", aria: "price-yield curve", hline: b.y * 100, hlabel: "you" }); } },
       ],
       summary: (v) => { const R = proj(v), last = R.at(-1), b = bond(v), minH = Math.min(...R.map((r) => Math.min(r.headL, r.headI))), c = S.c || {};
-        return `<div class="sumgrid lsum">${kpis([["Committee decision", esc(c.decision || c.verdict || "n/a"), "", /decline|reject/i.test(c.decision || c.verdict) ? "neg" : "pos"], ["Shadow rating", esc((M.rating || {}).label || M.rating || "n/a")], [`Leverage in Y${v.years}`, x(last.nlev), "from " + x(M.nlev)], ["Min. covenant headroom", pct(minH, 0), "", minH >= 0.25 ? "pos" : "neg"], ["Bond yield / spread", pct(b.y, 2), Math.round(b.spread * 10000) + " bp"]])}</div>
-          ${pitchBox(`${F.name || S.co} carries ${fm(debt0)} of debt on ${fm(e0)} of EBITDA, ${x(M.nlev)} net leverage. On ${pct(v.g, 0)} EBITDA growth${v.shock ? ` and a ${pct(v.shock, 0)} first-year shock` : ""}, using ${pct(v.sweep, 0)} of free cash to repay debt takes leverage to ${x(last.nlev)} by year ${v.years}, with ${fm(last.d)} still to refinance. The tightest covenant headroom is ${pct(minH, 0)}${minH < 0.25 ? ", which is too thin" : ""}. At ${v.price.toFixed(1)} a ${pct(v.cpn, 2)} bond yields ${pct(b.y, 2)}, ${Math.round(b.spread * 10000)} bp over government debt.`)}`; },
+        return `<div class="sumgrid lsum">${kpis([["Committee decision", esc(c.decision || c.verdict || "n/a"), "", /decline|reject/i.test(c.decision || c.verdict) ? "neg" : "pos"], ["Shadow rating", esc((M.rating || {}).label || M.rating || "n/a")], [`Leverage in Y${v.years}`, lv(last.nlev), "from " + lv(M.nlev)], ["Min. covenant headroom", pct(minH, 0), "", minH >= 0.25 ? "pos" : "neg"], ["Bond yield / spread", pct(b.y, 2), Math.round(b.spread * 10000) + " bp"]])}</div>
+          ${pitchBox(`${F.name || S.co} carries ${fm(debt0)} of debt on ${fm(e0)} of EBITDA, ${lv(M.nlev)} net leverage. On ${pct(v.g, 0)} EBITDA growth${v.shock ? ` and a ${pct(v.shock, 0)} first-year shock` : ""}, using ${pct(v.sweep, 0)} of free cash to repay debt takes leverage to ${lv(last.nlev)} by year ${v.years}, with ${fm(last.d)} still to refinance. The tightest covenant headroom is ${pct(minH, 0)}${minH < 0.25 ? ", which is too thin" : ""}. At ${v.price.toFixed(1)} a ${pct(v.cpn, 2)} bond yields ${pct(b.y, 2)}, ${Math.round(b.spread * 10000)} bp over government debt.`)}`; },
       csv: (v) => proj(v).map((r) => [`Y${r.t}`, `EBITDA ${r.e.toFixed(0)}`, `Debt ${r.d.toFixed(0)}`, `Lev ${r.nlev.toFixed(2)}`, `ICR ${r.icr.toFixed(2)}`]),
     });
   });
