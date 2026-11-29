@@ -25,7 +25,7 @@
     try {
       DD.board("mBoard", ST, 0, 0); DD.logTo("mLog", `Financials agent: reading ${co}'s last three annual reports and guidance`);
       const r = await ask(`You are a sell-side equity analyst setting up a DCF model for "${co}". From the live web results, give the last three fiscal years of revenue and EBITDA, the balance-sheet items and sensible starting assumptions. Millions of the reporting currency; percentages as numbers. If something is not public, estimate it and list the field in "estimated".
-Return ONLY JSON: {"found":true (false if no real company),"name":"","ticker":"","currency":"EUR|USD|GBP…","years":["FY2023","FY2024","FY2025"],"revenue_m":[n,n,n],"ebitda_m":[n,n,n],"da_pct":n (D&A % of revenue),"capex_pct":n,"nwc_pct":n (net working capital as % of revenue change),"tax_pct":n,"net_debt_m":n (negative if net cash),"shares_m":n (diluted shares, millions),"price":n (latest share price in the reporting currency, 0 if private),"beta":n,"risk_free_pct":n,"cost_of_debt_pct":n,"growth_next_pct":n (guidance or consensus for next year),"growth_y5_pct":n,"margin_target_pct":n (EBITDA margin you expect in year 5),"terminal_growth_pct":n,"exit_multiple":n (sector EV/EBITDA),"drivers":["3 key value drivers, max 12 words"],"estimated":[],"summary":"max 30 words"}`, `${co} annual results revenue EBITDA capex guidance shares outstanding share price`);
+Return ONLY JSON: {"found":true (false if no real company),"name":"","ticker":"","currency":"EUR|USD|GBP…","years":["FY2023","FY2024","FY2025"],"revenue_m":[n,n,n],"ebitda_m":[n,n,n],"da_pct":n (D&A % of revenue),"capex_pct":n,"nwc_pct":n (net working capital as % of revenue change),"tax_pct":n,"net_debt_m":n (negative if net cash),"shares_m":n (diluted shares, millions),"price":n (latest share price in the reporting currency, 0 if private),"market_cap_m":n (market cap, millions, reporting currency, 0 if private),"beta":n,"risk_free_pct":n,"cost_of_debt_pct":n,"growth_next_pct":n (guidance or consensus for next year),"growth_y5_pct":n,"margin_target_pct":n (EBITDA margin you expect in year 5),"terminal_growth_pct":n,"exit_multiple":n (sector EV/EBITDA),"drivers":["3 key value drivers, max 12 words"],"estimated":[],"summary":"max 30 words"}`, `${co} annual results revenue EBITDA capex guidance shares outstanding share price`);
       const d = r.data; addSrc(r.sources);
       if (d.found === false) throw Object.assign(new Error(`We could not identify a company called "${co}". Check the spelling or add the country.`), { stop: true });
       S.d = d;
@@ -78,6 +78,11 @@ Return ONLY JSON: {"found":true (false if no real company),"name":"","ticker":""
           DD.logTo("mLog", `Market data: live price ${qc} ${qp.toFixed(2)}${qc !== rc ? ` (converted to ${rc} at an indicative rate)` : ""}`);
         }
       } catch (e) { DD.logTo("mLog", "Market data: live quote unavailable, using the reported price"); }
+    }
+    // shares sanity check against market cap (search results often mix units)
+    const mc = n(d.market_cap_m), pr = +d.price, sh = +d.shares_m;
+    if (mc > 0 && pr > 0 && (sh <= 0 || Math.abs(Math.log((sh * pr) / mc)) > Math.log(2.5))) {
+      d.shares_m = mc / pr; DD.logTo("mLog", `Gap check: share count reconciled to market cap (${Math.round(d.shares_m)}m shares)`);
     }
     d.estimated = [...new Set(d.estimated)];
     if (d.estimated.length) DD.logTo("mLog", `Gap check: ${d.estimated.length} inputs estimated, flagged in the model`);
