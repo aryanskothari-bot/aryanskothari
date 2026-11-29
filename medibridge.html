@@ -146,13 +146,48 @@ textarea.enq{width:100%;min-height:170px;font:13px/1.55 var(--sans);border:1px s
 :root{--bg:#fbf4ec;--cobalt:#0e8a8c;--cobalt-2:#0a6466;--tomato:#ff6b4a;--sun:#ffb547;--lilac:#7fd1c7;--rule:#eadfd2;--rule-2:#d8c9b8}
 body{background:radial-gradient(1100px 600px at 90% -10%,#cfeeea 0,transparent 60%),radial-gradient(800px 500px at -10% 30%,#ffe0d1 0,transparent 55%),var(--bg)}
 .top{background:rgba(251,244,236,.82)}
+
+/* deal dashboard drawer */
+.dd-hero{position:relative;border-radius:18px;overflow:hidden}.dd-hero .d-art{margin:0}
+.dd-hl{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:end;gap:10px;padding:14px 16px;background:linear-gradient(transparent,rgba(16,20,40,.78));color:#fff}
+.dd-hl b{display:block;font-size:18px}.dd-hl span{font-size:12.5px;opacity:.85}.dd-price{text-align:right}.dd-price b{font:400 32px var(--display);line-height:1}
+.dd-tabs{display:flex;gap:4px;margin:14px 0;background:#f1ece4;border-radius:99px;padding:4px;position:sticky;top:0;z-index:2}
+.dd-tabs button{flex:1;border:0;background:none;border-radius:99px;padding:8px 6px;font:600 13px var(--sans);cursor:pointer;color:var(--ink-2);transition:all .25s}
+.dd-tabs button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(22,33,58,.12)}
+.dd-anim>*{animation:ddIn .45s cubic-bezier(.2,.8,.2,1) both}.dd-anim>*:nth-child(2){animation-delay:.06s}.dd-anim>*:nth-child(3){animation-delay:.12s}.dd-anim>*:nth-child(4){animation-delay:.18s}
+@keyframes ddIn{from{opacity:0;transform:translateY(12px)}}
+.still .dd-anim>*,.still *{animation:none!important}
+.dd-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}
+.dd-k>div{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:10px 12px}.dd-k small{display:block;font-size:11.5px;color:var(--ink-3)}.dd-k b{font-size:19px;font-variant-numeric:tabular-nums}
+.dd-k .pos{background:#eefaf4;border-color:var(--mint)}.dd-k .neg{background:#fff1ec;border-color:var(--tomato)}
+.dd-ov{display:flex;gap:16px;align-items:center;background:#fff;border:1px solid var(--rule);border-radius:16px;padding:12px}
+.dd-ring{animation:ddRing 1.1s cubic-bezier(.2,.8,.2,1) both}@keyframes ddRing{from{stroke-dasharray:0 400}}
+.dd-vs{flex:1;display:grid;gap:10px}.dd-vs>div{display:grid;grid-template-columns:62px 1fr 76px;gap:8px;align-items:center;font-size:13px}.dd-vs>div>div{height:16px;background:#f5f1ea;border-radius:9px;overflow:hidden}.dd-vs i{display:block;height:100%;border-radius:9px;transform-origin:left;animation:ddGrow .8s cubic-bezier(.2,.8,.2,1) both}.dd-vs b{text-align:right}
+@keyframes ddGrow{from{transform:scaleX(0)}}
+.dd-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.dd-cost{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.dd-donut{position:relative}.dd-donut path{cursor:pointer;transition:opacity .25s,transform .25s;transform-origin:70px 70px;animation:ddPop .6s ease both}.dd-donut path:hover{transform:scale(1.04)}.dd-donut path.dim{opacity:.25}
+@keyframes ddPop{from{opacity:0;transform:scale(.7)}}
+#ddSeg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}#ddSeg b{font-size:17px}#ddSeg span{font-size:10.5px;color:var(--ink-3);max-width:90px}
+.dd-leg{flex:1;min-width:180px;display:grid;gap:4px}.dd-leg button{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;border:0;background:none;text-align:left;font:13px var(--sans);padding:5px 6px;border-radius:8px;cursor:pointer;color:var(--ink)}.dd-leg button:hover{background:#f5f1ea}.dd-leg i{width:12px;height:12px;border-radius:4px}
+.dd-sl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 8px}.dd-sl label{display:grid;grid-template-columns:1fr auto;font-size:12.5px;color:var(--ink-2)}.dd-sl input{grid-column:1/-1;accent-color:var(--tomato)}
+.dd-tc{display:flex;height:18px;border-radius:10px;overflow:hidden}.dd-tc i{transition:flex .35s}
+.dd-days{position:relative;display:flex;justify-content:space-between;margin:10px 4px 0;padding-bottom:22px}.dd-days button{position:relative;z-index:1;border:0;background:none;cursor:pointer;display:flex;flex-direction:column-reverse;align-items:center;gap:6px;font:600 11.5px var(--sans);color:var(--ink-3)}
+.dd-days button i{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #d8d2c6;transition:all .25s}.dd-days button.on i{border-color:var(--tomato);background:var(--tomato);transform:scale(1.25)}.dd-days button.on{color:var(--ink)}
+.dd-rail{position:absolute;left:9px;right:9px;top:8px;height:3px;background:#e9e3d8;border-radius:3px}.dd-rail span{display:block;height:100%;background:var(--tomato);border-radius:3px;transition:width .35s}
+.dd-daycard{background:#fff;border:1px solid var(--rule);border-left:4px solid var(--tomato);border-radius:12px;padding:12px 14px}.dd-daycard p{margin:4px 0 0;color:var(--ink-2);font-size:14px}
+.dd-safe{display:flex;gap:14px;align-items:center}.dd-safe b{display:block;font-size:17px}.dd-safe span{font-size:13px;color:var(--ink-3)}
+.dd-chk{display:grid;gap:6px;margin-top:10px}.dd-chk label{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--rule);border-radius:12px;padding:9px 12px;font-size:13.5px;cursor:pointer;transition:all .2s}.dd-chk label.on{background:#eefaf4;border-color:var(--mint);text-decoration:line-through;color:var(--ink-3)}.dd-chk input{accent-color:var(--mint);width:17px;height:17px}
+.dd-docs{display:grid;gap:10px}.dd-doc{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:12px}.dd-dh{display:flex;gap:10px;align-items:center}.dd-dh>span{font-size:24px}.dd-dh b{display:block}.dd-dh small{color:var(--ink-3);font-size:12.5px}.dd-db{display:flex;gap:6px;margin-top:10px}.dd-doc textarea{margin-top:10px;min-height:180px}
+.dd-foot{position:sticky;bottom:-22px;display:flex;gap:8px;background:linear-gradient(transparent,#fbf4ec 30%);padding:18px 0 4px;margin-top:10px}
+@media(max-width:560px){.dd-sl{grid-template-columns:1fr}.dd-ov{flex-direction:column}}
+header nav a{white-space:nowrap}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#top"><i style="background:linear-gradient(135deg,#0e8a8c,#ff6b4a)">✚</i>MediBridge</a>
-    <nav aria-label="Sections"><a href="#treatments">Treatments</a><a href="#destinations">Destinations</a><a href="#how">How it works</a><a href="#opinion">Second opinion</a><a href="#os">Your trip</a><a href="#business">Business</a><a href="#clinics">For clinics</a><a href="#employers">For employers</a><a href="#faq">FAQ</a></nav>
+    <nav aria-label="Sections"><a href="#treatments">Treatments</a><a href="#destinations">Destinations</a><a href="#os">Your trip</a><a href="#opinion">Second opinion</a><a href="#clinics">Clinics</a><a href="#employers">Employers</a><a href="#faq">FAQ</a></nav>
     <span class="sp"></span>
     <label class="sr" for="cur">Currency</label>
     <select id="cur" class="cur"><option>USD</option><option>EUR</option><option>GBP</option><option>AUD</option><option>INR</option></select>
@@ -252,17 +287,12 @@ body{background:radial-gradient(1100px 600px at 90% -10%,#cfeeea 0,transparent 6
 
 <section class="sec" id="os">
   <div class="wrap">
-    <div class="sec-head"><div><p class="eyebrow">MediBridge OS · for patients</p><h2>Every step of the trip, <em>in one place.</em></h2></div><p>From the first budget to the last day of recovery: check a clinic, decode its quote, plan the dates, get your papers ready, speak to the nurses and log your recovery. Everything stays on your device.</p></div>
+    <div class="sec-head"><div><p class="eyebrow">Your trip</p><h2>Every step, <em>one place.</em></h2></div><p>Budget, check, book, travel, recover. Seven tools, saved on your device.</p></div>
     <div id="osApp"></div>
   </div>
 </section>
 
-<section class="sec" id="business" style="padding-top:0">
-  <div class="wrap">
-    <div class="sec-head"><div><p class="eyebrow">The business</p><h2>How MediBridge gets to <em>$100M.</em></h2></div><p>One patient base, four revenue lines: marketplace commission, add-ons, employer and insurer contracts, and software for clinics. Move the assumptions and the model, the market and the pitch update.</p></div>
-    <div class="card pad" id="bizApp"></div>
-  </div>
-</section>
+
 
 <section class="sec" id="clinics" style="padding-top:0">
   <div class="wrap">
@@ -315,7 +345,7 @@ body{background:radial-gradient(1100px 600px at 90% -10%,#cfeeea 0,transparent 6
 </section>
 </main>
 
-<footer class="foot"><div class="wrap"><span>© <span id="yr"></span> MediBridge · a project by Aryan Kothari</span><span>Planning tool, not medical advice. Prices are estimates.</span><a href="legal.html">Terms, privacy and disclaimers</a><a href="index.html">Back to portfolio →</a></div></footer>
+<footer class="foot"><div class="wrap"><span>© <span id="yr"></span> MediBridge · a project by Aryan Kothari</span><span>Planning tool, not medical advice. Prices are estimates.</span><a href="legal.html">Terms, privacy and disclaimers</a><a href="medibridge-business.html">Investor view</a><a href="index.html">Back to portfolio →</a></div></footer>
 
 <div class="cmpbar" id="cmpbar" hidden><span id="cmpTxt"></span><button class="btn sm" id="cmpGo">Compare</button><button class="btn sm" id="cmpClr" style="background:transparent;border-color:rgba(255,255,255,.3)">Clear</button></div>
 <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle"><div class="scrim" data-close></div><div class="panel"><div class="panel-head"><b id="dTitle"></b><button class="x" data-close aria-label="Close">×</button></div><div id="dBody" style="padding:22px"></div></div></div>
@@ -428,22 +458,51 @@ const isSaved=p=>SAVED.some(s=>s.id===p.id&&s.title===p.title);
 function toggleSave(p){if(isSaved(p))SAVED=SAVED.filter(s=>!(s.id===p.id&&s.title===p.title));else SAVED.push({...p,proc:CTX.proc,from:CTX.from});store.set("mb_saved",SAVED);savedN();toast(isSaved(p)?"Saved":"Removed from saved")}
 function savedN(){$("savedN").hidden=!SAVED.length;$("savedN").textContent=SAVED.length}savedN();
 $("savedBtn").onclick=()=>openDrawer("Saved packages",SAVED.length?SAVED.map((p,i)=>`<div class="card" style="display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:center;padding:10px;margin-bottom:10px"><div class="d-art" style="height:80px">${Places.art(p.country,p.city)}</div><div><b>${esc(p.title)}</b><div style="font-size:13px;color:var(--ink-3)">${esc(p.proc)} · from ${esc(p.from)}</div><b>${m(p.price)}</b></div><button class="btn sm" data-unsave="${i}">Remove</button></div>`).join(""):'<p style="color:var(--ink-2)">Nothing saved yet. Tap ♥ on a package to keep it here.</p>');
-$("dBody").addEventListener("click",e=>{const u=e.target.closest("[data-unsave]");if(u){SAVED.splice(+u.dataset.unsave,1);store.set("mb_saved",SAVED);savedN();$("savedBtn").click();if(ALL.length)draw()}const c=e.target.closest("[data-copy]");if(c)copy($("enq").value,"Enquiry copied");if(e.target.closest("[data-copyh]"))copy($("hand").value,"Handover pack copied");if(e.target.closest("[data-copye]"))copy($("eul").value,"Letter copied");if(e.target.closest("[data-dlh]"))download("handover-pack.txt",$("hand").value,"text/plain")});
+$("dBody").addEventListener("click",e=>{const u=e.target.closest("[data-unsave]");if(u){SAVED.splice(+u.dataset.unsave,1);store.set("mb_saved",SAVED);savedN();$("savedBtn").click();if(ALL.length)draw()}const c=e.target.closest("[data-copy]");if(c)copy(DEAL&&$("dd_enq")?$("dd_enq").value:(DEAL?DEAL.enq:""),"Enquiry copied");if(e.target.closest("[data-copyh]"))copy($("hand").value,"Handover pack copied");if(e.target.closest("[data-copye]"))copy($("eul").value,"Letter copied");if(e.target.closest("[data-dlh]"))download("handover-pack.txt",$("hand").value,"text/plain")});
 
 function openDeal(p){if(!p)return;const tot=(p.breakdown||[]).reduce((a,b)=>a+(+b.usd||0),0)||p.price;
   const enq=`Hello,\n\nI am interested in ${CTX.proc} at your hospital in ${p.city}, ${p.country}.\nI would travel from ${CTX.from} (${CTX.tv}).\n\nCould you please send a written, itemised quote covering the surgeon's fee, hospital stay, implants or consumables, follow-up care and your complication policy?\nPlease also confirm your accreditation, the surgeon's experience with this procedure, and how aftercare is arranged once I am home.\n\nThank you,\n[Your name]`;
-  openDrawer(p.title,`<div class="d-art">${Places.art(p.country,p.city)}</div>
-  <div style="display:flex;justify-content:space-between;gap:12px;align-items:end;margin-top:14px;flex-wrap:wrap"><div><b style="font-size:18px">${esc(p.city)}, ${esc(p.country)}</b><div style="color:var(--ink-3);font-size:13px">${esc(p.hospital_type)} · ${Math.round(p.flight_hours)} h flight · ${Math.round(p.nights)} nights</div></div><div style="text-align:right"><div style="font:700 26px var(--sans)">${m(p.price)}</div><div class="est" style="font-size:12px;color:var(--ink-3)">all-in estimate</div></div></div>
-  <div class="d-sec"><h4>Cost breakdown</h4><div class="bd">${(p.breakdown||[]).map(b=>`<div class="bd-row"><span>${esc(b.item)}</span><div class="b"><i style="width:${Math.min(100,(+b.usd||0)/tot*100)}%"></i></div><span>${m(b.usd)}</span></div>`).join("")}</div></div>
-  ${(()=>{const t=tc(p),h=homeTC();const W=t.total||1;return `<div class="d-sec"><h4>True cost: ${m(t.total)}</h4><div class="tcbar"><i style="width:${p.price/W*100}%;background:#2643d6"></i><i style="width:${t.risk/W*100}%;background:#ff5a36"></i><i style="width:${t.days/W*100}%;background:#ffc93c"></i></div><div style="font-size:13px;color:var(--ink-2)">Package ${m(p.price)} · expected complication cost ${m(t.risk)} (${(+p.complication_pct||0).toFixed(1)}% × ${m(CTX.fix)} to fix at home) · ${Math.round(+p.recovery_days||p.nights)} days off at ${m(dayVal())}/day</div>${h?`<p style="margin:8px 0 0;font-size:13px">Same treatment at home: true cost <b>${m(h.total)}</b> (${m(CTX.home)} + ${m(h.risk)} risk + ${Math.round(CTX.homeDays)} days off).</p>`:""}</div>`})()}
-  <div class="d-sec"><h4>Your trip</h4><div class="tl">${(p.itinerary||[]).map(d=>`<div><b>${esc(d.day)}</b>${esc(d.plan)}</div>`).join("")}</div></div>
-  <div class="d-sec"><h4>Check before you pay</h4><ul class="check"><li>${esc(p.accreditation)}</li><li>Ask for the surgeon's qualifications and number of procedures per year.</li><li>Get a written, itemised quote and the complication policy.</li><li>Arrange follow-up with your own doctor at home.</li></ul></div>
-  <div class="d-sec"><h4>Visa</h4><p style="margin:0">${esc(p.visa)}</p></div>
-  <div class="d-sec"><h4>Things to weigh</h4><ul class="check">${(p.risks||[]).map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div>
-  <div class="d-sec"><h4>Aftercare: handover pack for your home doctor</h4><p style="margin:0 0 8px;font-size:13px;color:var(--ink-2)">${esc(p.aftercare||"Arrange follow-up with your own doctor before you travel.")} Ask the clinic to fill this in before you fly home, then give it to your doctor.</p><textarea class="enq" id="hand" style="min-height:190px">${esc(handover(p))}</textarea><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn" data-copyh>Copy handover pack</button><button class="btn" data-dlh>Download .txt</button></div></div>
-  ${(()=>{const t=tc(p),fair=Math.round(t.risk*1.35/10)*10;return `<div class="d-sec"><h4>Complication cover: what a fair price looks like</h4><p style="margin:0;font-size:13.5px">Expected complication cost for this trip is <b>${m(t.risk)}</b>. A fair travel-surgery complication policy would cost about <b>${m(fair)}</b> (expected cost plus a 35% insurer margin). Quotes far above that are poor value; check that the policy covers revision surgery and travel back.</p></div>`})()}
-  ${EU.includes(String(p.country).toLowerCase())?`<div class="d-sec"><h4>Living in the EU? Claim part of it back</h4><p style="margin:0 0 8px;font-size:13px;color:var(--ink-2)">Under the EU cross-border healthcare directive, your own insurer may reimburse this treatment up to what it would pay at home. Planned hospital care often needs prior authorisation, so send this before you book.</p><textarea class="enq" id="eul" style="min-height:170px">${esc(euLetter(p))}</textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-copye>Copy letter</button></div></div>`:""}
-  <div class="d-sec"><h4>Your enquiry letter</h4><textarea class="enq" id="enq">${esc(enq)}</textarea><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn primary" data-copy>Copy enquiry</button><button class="btn" onclick="toggleSave(ALL.find(x=>x.id==='${esc(p.id)}'));draw()">♥ Save package</button></div></div>`)}
+  const eu=EU.includes(String(p.country).toLowerCase()),t0=tc(p),h=homeTC();
+  DEAL={p,enq,eu,tab:"overview",risk:+p.complication_pct||0,day:dayVal(),done:store.get("mb_chk_"+p.id,{})};
+  openDrawer(p.title,`<div class="dd-hero"><div class="d-art">${Places.art(p.country,p.city)}</div><div class="dd-hl"><div><b>${esc(p.city)}, ${esc(p.country)}</b><span>${esc(p.hospital_type)} · ✈ ${Math.round(p.flight_hours)} h · 🌙 ${Math.round(p.nights)} nights</span></div><div class="dd-price"><b data-count="${p.price}">${m(p.price)}</b><span>all-in</span></div></div></div>
+  <div class="dd-tabs" role="tablist">${[["overview","Overview"],["cost","Cost"],["trip","Trip"],["safety","Safety"],["docs","Documents"]].map(([k,l])=>`<button role="tab" data-dt="${k}" class="${k==="overview"?"on":""}">${l}</button>`).join("")}</div>
+  <div id="ddPane"></div>
+  <div class="dd-foot"><button class="btn primary" data-copy>Copy enquiry</button><button class="btn" id="ddSave">${SAVED.find(x=>x.id===p.id)?"♥ Saved":"♡ Save"}</button></div>`);
+  ddDraw();countUp($("dBody"));
+}
+let DEAL=null;
+function countUp(root){root.querySelectorAll("[data-count]").forEach(el=>{const to=+el.dataset.count,t0=performance.now();const f=now=>{const k=Math.min(1,(now-t0)/700),e=1-Math.pow(1-k,3);el.textContent=m(to*e);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
+function ddTC(){const p=DEAL.p,risk=DEAL.risk/100*(CTX.fix||CTX.home||p.price*1.5),days=(+p.recovery_days||p.nights||0)*DEAL.day;return{risk,days,total:p.price+risk+days}}
+function ddDraw(){const p=DEAL.p,o=$("ddPane");if(!o)return;const t=ddTC(),h=homeTC(),tab=DEAL.tab;let x="";
+  if(tab==="overview"){const save=h?h.total-t.total:null,pct=h&&h.total?Math.max(0,Math.min(1,save/h.total)):0,C=2*Math.PI*52;
+    x=`<div class="dd-k"><div><small>All-in</small><b>${m(p.price)}</b></div><div><small>True cost</small><b>${m(t.total)}</b></div><div class="${save>=0?"pos":"neg"}"><small>${save>=0?"You save":"Costs more"}</small><b>${h?m(Math.abs(save)):"n/a"}</b></div></div>
+    <div class="dd-ov">${h?`<svg viewBox="0 0 130 130" width="150" aria-label="Saving vs home"><circle cx="65" cy="65" r="52" fill="none" stroke="#f1ece4" stroke-width="14"/><circle class="dd-ring" cx="65" cy="65" r="52" fill="none" stroke="url(#ddg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 65 65)"/><defs><linearGradient id="ddg"><stop offset="0" stop-color="#2ec27e"/><stop offset="1" stop-color="#2643d6"/></linearGradient></defs><text x="65" y="66" text-anchor="middle" font-size="26" font-family="Fraunces,serif" fill="#16213a">${Math.round(pct*100)}%</text><text x="65" y="84" text-anchor="middle" font-size="10" fill="#6b7385">cheaper</text></svg>`:""}
+    <div class="dd-vs">${h?[["Abroad",t.total,"#2643d6"],["At home",h.total,"#c9c3b6"]].map(([l,v,c],i)=>`<div><span>${l}</span><div><i style="width:${v/Math.max(t.total,h.total)*100}%;background:${c};animation-delay:${i*.15}s"></i></div><b>${m(v)}</b></div>`).join(""):"<p>Add your home price in the search to compare.</p>"}</div></div>
+    <div class="dd-chips">${p.accreditation?`<span class="tag green">✓ ${esc(String(p.accreditation).slice(0,40))}</span>`:""}<span class="tag">${(+p.complication_pct||0).toFixed(1)}% complication rate</span><span class="tag">${Math.round(+p.recovery_days||p.nights)} recovery days</span>${eu(p)}</div>`}
+  if(tab==="cost"){const B=(p.breakdown||[]).filter(b=>+b.usd>0),cols=["#2643d6","#ff5a36","#ffc93c","#2ec27e","#b9a7ff","#6b7385","#ff9f80"],sum=B.reduce((a,b)=>a+ +b.usd,0)||1;let a0=-Math.PI/2;
+    const arcs=B.map((b,i)=>{const a1=a0+(+b.usd/sum)*Math.PI*2,lg=a1-a0>Math.PI?1:0,P=(a,r)=>[70+r*Math.cos(a),70+r*Math.sin(a)],[x1,y1]=P(a0,60),[x2,y2]=P(a1,60),[x3,y3]=P(a1,36),[x4,y4]=P(a0,36),d=`M${x1} ${y1}A60 60 0 ${lg} 1 ${x2} ${y2}L${x3} ${y3}A36 36 0 ${lg} 0 ${x4} ${y4}Z`;a0=a1;return `<path d="${d}" fill="${cols[i%7]}" data-seg="${i}" style="animation-delay:${i*.07}s"><title>${esc(b.item)}: ${m(b.usd)}</title></path>`}).join("");
+    x=`<div class="dd-cost"><div class="dd-donut"><svg viewBox="0 0 140 140" width="170">${arcs}</svg><div id="ddSeg"><b>${m(sum)}</b><span>tap a slice</span></div></div><div class="dd-leg">${B.map((b,i)=>`<button data-seg="${i}"><i style="background:${cols[i%7]}"></i>${esc(b.item)}<b>${m(b.usd)}</b></button>`).join("")}</div></div>
+    <div class="dd-sl"><label><span>Complication rate</span><b>${DEAL.risk.toFixed(1)}%</b><input type="range" data-dr="risk" min="0" max="15" step="0.1" value="${DEAL.risk}"></label><label><span>Value of a day off</span><b>${m(DEAL.day)}</b><input type="range" data-dr="day" min="0" max="500" step="10" value="${DEAL.day}"></label></div>
+    <div class="dd-tc"><i style="flex:${p.price};background:#2643d6"></i><i style="flex:${Math.max(t.risk,1)};background:#ff5a36"></i><i style="flex:${Math.max(t.days,1)};background:#ffc93c"></i></div>
+    <div class="dd-k"><div><small>Package</small><b>${m(p.price)}</b></div><div><small>Risk cost</small><b style="color:#d9431f">${m(t.risk)}</b></div><div><small>Days off</small><b style="color:#a37a00">${m(t.days)}</b></div><div class="pos"><small>Fair cover price</small><b>${m(Math.round(t.risk*1.35/10)*10)}</b></div></div>`}
+  if(tab==="trip"){const I=p.itinerary||[];DEAL.day_i=DEAL.day_i||0;const d=I[DEAL.day_i]||{};
+    x=`<div class="dd-days">${I.map((q,i)=>`<button data-day="${i}" class="${i===DEAL.day_i?"on":""}"><small>${esc(String(q.day).slice(0,10))}</small><i></i></button>`).join("")}<div class="dd-rail"><span style="width:${I.length>1?DEAL.day_i/(I.length-1)*100:0}%"></span></div></div>
+    <div class="dd-daycard" key="${DEAL.day_i}"><b>${esc(d.day||"")}</b><p>${esc(d.plan||"")}</p></div>
+    <div class="dd-k"><div><small>Flight</small><b>${Math.round(p.flight_hours)} h</b></div><div><small>Nights</small><b>${Math.round(p.nights)}</b></div><div><small>Visa</small><b style="font-size:13px">${esc(String(p.visa||"check").slice(0,48))}</b></div></div>`}
+  if(tab==="safety"){const C=[["acc",`Accreditation: ${p.accreditation||"ask for proof"}`],["surg","Surgeon's qualifications and yearly volume"],["quote","Written, itemised quote"],["pol","Complication and refund policy"],["home","Follow-up booked with your doctor at home"],["ins","Complication insurance bought"]],n=C.filter(([k])=>DEAL.done[k]).length,P=n/C.length,Cc=2*Math.PI*30;
+    x=`<div class="dd-safe"><svg viewBox="0 0 80 80" width="92"><circle cx="40" cy="40" r="30" fill="none" stroke="#f1ece4" stroke-width="9"/><circle cx="40" cy="40" r="30" fill="none" stroke="${P===1?"#2ec27e":"#ff5a36"}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${Cc*P} ${Cc}" transform="rotate(-90 40 40)" style="transition:stroke-dasharray .4s"/><text x="40" y="45" text-anchor="middle" font-size="16" font-weight="700" fill="#16213a">${n}/${C.length}</text></svg><div><b>${P===1?"Ready to book":"Before you pay"}</b><span>Tick each check as you complete it.</span></div></div>
+    <div class="dd-chk">${C.map(([k,l])=>`<label class="${DEAL.done[k]?"on":""}"><input type="checkbox" data-ck="${k}" ${DEAL.done[k]?"checked":""}><span>${esc(l)}</span></label>`).join("")}</div>
+    ${(p.risks||[]).length?`<div class="dd-chips">${p.risks.map(r=>`<span class="tag amber">⚠ ${esc(r)}</span>`).join("")}</div>`:""}`}
+  if(tab==="docs"){const D=[["enq","✉️","Enquiry to the clinic","Ask for an itemised written quote",DEAL.enq],["hand","🩺","Handover pack","Clinic fills it in; give it to your doctor at home",handover(p)]];if(DEAL.eu)D.push(["eul","🇪🇺","EU refund request","Ask your insurer to reimburse part of it",euLetter(p)]);
+    x=`<div class="dd-docs">${D.map(([k,ic,t,s,body])=>`<div class="dd-doc"><div class="dd-dh"><span>${ic}</span><div><b>${t}</b><small>${s}</small></div></div><div class="dd-db"><button class="btn sm" data-dc="${k}">Copy</button><button class="btn sm" data-dd="${k}">Download</button><button class="btn sm" data-dp="${k}">Preview</button></div><textarea class="enq" id="dd_${k}" hidden>${esc(body)}</textarea></div>`).join("")}</div>`}
+  o.innerHTML=`<div class="dd-anim">${x}</div>`;countUp(o)}
+function eu(p){return EU.includes(String(p.country).toLowerCase())?`<span class="tag blue">🇪🇺 EU refund possible</span>`:""}
+$("dBody").addEventListener("click",e=>{if(!DEAL)return;const t=e.target.closest("[data-dt]");if(t){DEAL.tab=t.dataset.dt;document.querySelectorAll("[data-dt]").forEach(b=>b.classList.toggle("on",b===t));ddDraw();return}
+  const sg=e.target.closest("[data-seg]");if(sg){const b=(DEAL.p.breakdown||[]).filter(b=>+b.usd>0)[+sg.dataset.seg],sum=(DEAL.p.breakdown||[]).reduce((a,b)=>a+(+b.usd>0?+b.usd:0),0)||1;$("ddSeg").innerHTML=`<b>${m(b.usd)}</b><span>${esc(b.item)} · ${Math.round(b.usd/sum*100)}%</span>`;document.querySelectorAll("#ddPane path[data-seg]").forEach(pth=>pth.classList.toggle("dim",pth.dataset.seg!==sg.dataset.seg));return}
+  const dy=e.target.closest("[data-day]");if(dy){DEAL.day_i=+dy.dataset.day;ddDraw();return}
+  const k=e.target.closest("[data-dc],[data-dd],[data-dp]");if(k){const id=k.dataset.dc||k.dataset.dd||k.dataset.dp,ta=$("dd_"+id);if(k.dataset.dc)copy(ta.value,"Copied");if(k.dataset.dd)download(id+".txt",ta.value,"text/plain");if(k.dataset.dp){ta.hidden=!ta.hidden;k.textContent=ta.hidden?"Preview":"Hide"}return}
+  if(e.target.id==="ddSave"){toggleSave(ALL.find(x=>x.id===DEAL.p.id)||DEAL.p);draw&&ALL.length&&draw();e.target.textContent=SAVED.find(x=>x.id===DEAL.p.id)?"♥ Saved":"♡ Save"}});
+$("dBody").addEventListener("input",e=>{if(!DEAL)return;const r=e.target.dataset.dr;if(r){DEAL[r]=+e.target.value;const o=$("ddPane");o.classList.add("still");ddDraw();o.classList.add("still")}const c=e.target.dataset.ck;if(c){DEAL.done[c]=e.target.checked;store.set("mb_chk_"+DEAL.p.id,DEAL.done);ddDraw()}});
 
 function empCalc(){const v=id=>Math.max(0,+$(id).value||0);const n=v("eN"),h=v("eH"),a=v("eA"),p=Math.min(100,v("eP"))/100,b=v("eB");const trips=n*p,gross=trips*(h-a),net=gross-trips*b;$("eOut").innerHTML=`<div><small>Employees who travel</small><b>${Math.round(trips)}</b><small>of ${n} procedures a year</small></div><div><small>Saving before bonuses</small><b>${m(gross)}</b><small>${m(h-a)} per procedure</small></div><div><small>Net saving to the employer</small><b class="${net>=0?"up":"dn"}">${m(net)}</b><small>after paying ${m(b)} to each traveller</small></div>`}
 ["eN","eH","eA","eP","eB"].forEach(id=>$(id).addEventListener("input",empCalc));empCalc();
