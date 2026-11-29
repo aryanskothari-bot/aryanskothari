@@ -25,7 +25,7 @@
     try {
       DD.board("mBoard", ST, 0, 0); DD.logTo("mLog", `Financials agent: reading ${co}'s last three annual reports and guidance`);
       const r = await ask(`You are a sell-side equity analyst setting up a DCF model for "${co}". From the live web results, give the last three fiscal years of revenue and EBITDA, the balance-sheet items and sensible starting assumptions. Millions of the reporting currency; percentages as numbers. If something is not public, estimate it and list the field in "estimated".
-Return ONLY JSON: {"found":true (false if no real company),"name":"","ticker":"","currency":"EUR|USD|GBP…","years":["FY2023","FY2024","FY2025"],"revenue_m":[n,n,n],"ebitda_m":[n,n,n],"da_pct":n (D&A % of revenue),"capex_pct":n,"nwc_pct":n (net working capital as % of revenue change),"tax_pct":n,"net_debt_m":n (negative if net cash),"shares_m":n (diluted shares, millions),"price":n (latest share price in the reporting currency, 0 if private),"market_cap_m":n (market cap, millions, reporting currency, 0 if private),"beta":n,"risk_free_pct":n,"cost_of_debt_pct":n,"growth_next_pct":n (guidance or consensus for next year),"growth_y5_pct":n,"margin_target_pct":n (EBITDA margin you expect in year 5),"terminal_growth_pct":n,"exit_multiple":n (sector EV/EBITDA),"drivers":["3 key value drivers, max 12 words"],"estimated":[],"summary":"max 30 words"}`, `${co} annual results revenue EBITDA capex guidance shares outstanding share price`);
+Return ONLY JSON: {"found":true (false if no real company),"name":"","ticker":"Yahoo Finance symbol of the primary home listing, e.g. AIR.PA, MC.PA, SPOT, SU.PA","currency":"EUR|USD|GBP…","years":["FY2023","FY2024","FY2025"],"revenue_m":[n,n,n],"ebitda_m":[n,n,n],"da_pct":n (D&A % of revenue),"capex_pct":n,"nwc_pct":n (net working capital as % of revenue change),"tax_pct":n,"net_debt_m":n (negative if net cash),"shares_m":n (diluted shares, millions),"price":n (latest share price in the reporting currency, 0 if private),"market_cap_m":n (market cap, millions, reporting currency, 0 if private),"beta":n,"risk_free_pct":n,"cost_of_debt_pct":n,"growth_next_pct":n (guidance or consensus for next year),"growth_y5_pct":n,"margin_target_pct":n (EBITDA margin you expect in year 5),"terminal_growth_pct":n,"exit_multiple":n (sector EV/EBITDA),"drivers":["3 key value drivers, max 12 words"],"estimated":[],"summary":"max 30 words"}`, `${co} annual results revenue EBITDA capex guidance shares outstanding share price`);
       const d = r.data; addSrc(r.sources);
       if (d.found === false) throw Object.assign(new Error(`We could not identify a company called "${co}". Check the spelling or add the country.`), { stop: true });
       S.d = d;
@@ -72,11 +72,12 @@ Return ONLY JSON: {"found":true (false if no real company),"name":"","ticker":""
         let qp = +q.price, qc = String(q.currency || "");
         if (qc === "GBp" || qc === "GBX") { qp /= 100; qc = "GBP"; }
         const R = App.RATES, rc = d.currency;
-        if (qp > 0 && qc && (qc === rc || (R[qc] && R[rc]))) {
-          d.price = qc === rc ? qp : (qp / R[qc]) * R[rc];
+        if (qp > 0 && qc === rc) {
+          d.price = qp; d.liveQuote = true;
           d.estimated = d.estimated.filter((x) => !/^price/.test(x));
-          DD.logTo("mLog", `Market data: live price ${qc} ${qp.toFixed(2)}${qc !== rc ? ` (converted to ${rc} at an indicative rate)` : ""}`);
+          DD.logTo("mLog", `Market data: live price ${qc} ${qp.toFixed(2)}`);
         }
+      if (!d.liveQuote) DD.logTo("mLog", "Market data: listing trades in another currency, using the reported price");
       } catch (e) { DD.logTo("mLog", "Market data: live quote unavailable, using the reported price"); }
     }
     // shares sanity check against market cap (search results often mix units)
@@ -91,7 +92,7 @@ Return ONLY JSON: {"found":true (false if no real company),"name":"","ticker":""
   /* ---------- 2. assumptions and the model engine ---------- */
   function base() {
     const d = S.d, L = d.revenue_m.length - 1, rev0 = +d.revenue_m[L], m0 = (+d.ebitda_m[L] / rev0) * 100;
-    const rf = clamp(+d.risk_free_pct, 1.5, 5), beta = clamp(+d.beta, 0.6, 1.8), ke = rf + beta * 5.5, kd = (+d.cost_of_debt_pct) * (1 - (+d.tax_pct) / 100);
+    const rf = clamp(+d.risk_free_pct, 1.5, 5), beta = clamp(+d.beta, 0.6, 1.8), ke = rf + beta * 5, kd = (+d.cost_of_debt_pct) * (1 - (+d.tax_pct) / 100);
     const mcap = (+d.price || 0) * (+d.shares_m || 0), nd = Math.max(0, +d.net_debt_m), wd = mcap > 0 ? nd / (nd + mcap) : 0.25;
     const wacc = clamp(ke * (1 - wd) + kd * wd, 6, 12);
     S.a0 = {
@@ -197,7 +198,7 @@ Return ONLY JSON: {"found":true (false if no real company),"name":"","ticker":""
         ${sliders}
         <label class="msl"><span>Terminal value method</span><select id="mMeth"><option value="blend"${a.method === "blend" ? " selected" : ""}>Average of both</option><option value="gordon"${a.method === "gordon" ? " selected" : ""}>Perpetual growth</option><option value="exit"${a.method === "exit" ? " selected" : ""}>Exit multiple</option></select></label>
         <button class="btn sm" id="mReset" type="button" style="margin-top:8px">Reset to the agent's assumptions</button>
-        <p class="note">WACC start: ${S.wacc.rf.toFixed(1)}% risk-free + β ${S.wacc.beta.toFixed(2)} × 5.5% equity premium = ${S.wacc.ke.toFixed(1)}% cost of equity, blended with ${S.wacc.kd.toFixed(1)}% after-tax debt at ${Math.round(S.wacc.wd * 100)}% debt weight.</p>
+        <p class="note">WACC start: ${S.wacc.rf.toFixed(1)}% risk-free + β ${S.wacc.beta.toFixed(2)} × 5% equity premium = ${S.wacc.ke.toFixed(1)}% cost of equity, blended with ${S.wacc.kd.toFixed(1)}% after-tax debt at ${Math.round(S.wacc.wd * 100)}% debt weight.</p>
       </aside>
       <div class="mmain">
         <nav class="mtour" aria-label="Guided tour">${TOUR.map((t, i) => `<button data-go="${t[0]}"><span>${i + 1}</span>${t[1]}</button>`).join("")}<button class="mplay" id="mPlay" type="button">▶ Play tour</button></nav>
