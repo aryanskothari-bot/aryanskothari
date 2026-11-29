@@ -79,7 +79,8 @@
   document.addEventListener("click", (e) => { const b = e.target.closest(".mb-pop [data-open]"); if (b && typeof openDeal === "function" && typeof ALL !== "undefined") openDeal(ALL.find((p) => p.id === b.dataset.open)); });
 
   const dm = document.getElementById("destMap");
-  if (dm) new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); destMap(); } }, { rootMargin: "400px" }).observe(dm);
+  let started = false; const go = () => { if (started) return; started = true; destMap().catch((e) => console.warn("[MediBridge map]", e)); };
+  if (dm) { new IntersectionObserver((es, o) => { if (es.some((x) => x.isIntersecting)) { o.disconnect(); go(); } }, { rootMargin: "600px" }).observe(dm); setTimeout(go, 2500); }
   scan();
   }
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", late) : late();
