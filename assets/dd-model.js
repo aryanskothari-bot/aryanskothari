@@ -94,7 +94,7 @@ Return ONLY JSON: {"found":true (false if no real company),"name":"","ticker":"Y
     const d = S.d, L = d.revenue_m.length - 1, rev0 = +d.revenue_m[L], m0 = (+d.ebitda_m[L] / rev0) * 100;
     const rf = clamp(+d.risk_free_pct, 1.5, 5), beta = clamp(+d.beta, 0.6, 1.8), ke = rf + beta * 5, kd = (+d.cost_of_debt_pct) * (1 - (+d.tax_pct) / 100);
     const mcap = (+d.price || 0) * (+d.shares_m || 0), nd = Math.max(0, +d.net_debt_m), wd = mcap > 0 ? nd / (nd + mcap) : 0.25;
-    const wacc = clamp(ke * (1 - wd) + kd * wd, 6, 12);
+    const wacc = clamp(ke * (1 - wd) + kd * wd, 6, 9.5);
     S.a0 = {
       g1: clamp(+d.growth_next_pct, -20, 60), g5: clamp(+d.growth_y5_pct, -5, 30), margin: clamp(+d.margin_target_pct, -10, 70),
       capex: clamp(+d.capex_pct, 0, 30), da: clamp(+d.da_pct, 0, 30), nwc: clamp(+d.nwc_pct, -20, 40), tax: clamp(+d.tax_pct, 0, 40),
