@@ -10,7 +10,7 @@
   DD.board("fBoard", ST, -1, 0);
 
   $("fForm").onsubmit = (e) => { e.preventDefault(); run(); };
-  document.querySelectorAll("[data-fx]").forEach((b) => (b.onclick = () => { const [c, a, t, y] = b.dataset.fx.split("|"); $("fCo").value = c; $("fAmt").value = a; $("fType").value = t; $("fTen").value = y; run(); }));
+  document.querySelectorAll("[data-fxc]").forEach((b) => (b.onclick = () => { const [c, a, t, y] = b.dataset.fxc.split("|"); $("fCo").value = c; $("fAmt").value = a; $("fType").value = t; $("fTen").value = y; run(); }));
 
   /* ---------- reference tables (indicative, S&P-style long-run averages) ---------- */
   const LADDER = ["CCC", "B-", "B", "B+", "BB-", "BB", "BB+", "BBB-", "BBB", "BBB+", "A-", "A", "A+"];
