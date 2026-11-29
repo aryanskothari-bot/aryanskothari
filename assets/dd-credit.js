@@ -18,6 +18,10 @@
   const RW = (r) => (LADDER.indexOf(r) >= LADDER.indexOf("BBB-") ? 1 : LADDER.indexOf(r) >= LADDER.indexOf("BB-") ? 1 : 1.5); // Basel standardised corporate weights (simplified)
   const TYPE = (t, name) => {
     if (/super.?senior/i.test(String(name || "") + " " + String(t || ""))) return { rank: 0, float: true, amort: 0, label: "Super senior" };
+    const fl = /euribor|sofr|sonia|frn|floating|\+ ?\d{2,3} ?bps/i.test(String(name || ""));
+    const r = TYPE0(t); if (fl) r.float = true; return r;
+  };
+  const TYPE0 = (t) => {
     t = String(t || "").toLowerCase();
     if (/revolv|rcf/.test(t)) return { rank: 1, float: true, amort: 0, label: "RCF" };
     if (/term loan a|tla|amortis/.test(t)) return { rank: 1, float: true, amort: 0.2, label: "TLA" };
@@ -43,7 +47,7 @@
     try {
       DD.board("fBoard", ST, 0, 0); DD.logTo("fLog", `Capital structure agent: reading ${co}'s latest accounts, debt and ratings`);
       const a = await ask(`You are a leveraged-finance credit analyst. Borrower: "${co}". Using the live web results (annual report, results releases, bond prospectuses, rating actions), rebuild the latest full-year financials and the existing capital structure. Figures in millions of the reporting currency. If a figure is not public, estimate it and add the field name to "estimated". Never invent debt instruments.
-Return ONLY JSON: {"found":true (false if no real company with this name),"name":"","country":"","sector":"","currency":"EUR|USD|GBP…","fy":"FY2025","revenue_m":n,"ebitda_m":n,"interest_expense_m":n,"cash_m":n,"capex_m":n,"tax_m":n,"undrawn_rcf_m":n,"rating":"agency rating and outlook, or 'unrated'","business_risk":1-6 (1 excellent, 6 vulnerable: sector cyclicality, scale, market position),"distressed_multiple":n (EV/EBITDA a buyer would pay in a restructuring for this sector),"tranches":[{"name":"","type":"RCF|Term loan A|Term loan B|Senior secured notes|Senior unsecured notes|Subordinated|Leases","amount_m":n,"rate_pct":n,"maturity_year":n}],"estimated":["field names"],"summary":"max 30 words"}`, `${co} annual results EBITDA net debt bonds term loan maturity credit rating`);
+Return ONLY JSON: {"found":true (false if no real company with this name),"name":"","country":"","sector":"","currency":"EUR|USD|GBP…","fy":"FY2025","revenue_m":n,"ebitda_m":n,"interest_expense_m":n,"cash_m":n,"capex_m":n,"tax_m":n,"undrawn_rcf_m":n,"rating":"agency rating and outlook, or 'unrated'","business_risk":1-6 (1 excellent, 6 vulnerable: sector cyclicality, scale, market position),"distressed_multiple":n (EV/EBITDA a buyer would pay in a restructuring for this sector),"tranches":[{"name":"","type":"RCF|Term loan A|Term loan B|Senior secured notes|Senior unsecured notes|Subordinated|Leases","amount_m":n (for an RCF: the total commitment),"drawn_m":n (for an RCF: amount drawn, often 0; otherwise same as amount),"rate_pct":n,"maturity_year":n}],"estimated":["field names"],"summary":"max 30 words"}`, `${co} annual results EBITDA net debt bonds term loan maturity credit rating`);
       const d = a.data; addSrc(a.sources);
       if (d.found === false) throw Object.assign(new Error(`We could not identify a borrower called "${co}". Check the spelling or add the country.`), { stop: true });
       if (!(+d.ebitda_m) && !(+d.revenue_m)) throw new Error("The capital-structure agent could not find financials for this borrower. Try a company with public accounts.");
@@ -62,8 +66,8 @@ Return ONLY JSON: {"five_c":{"character":{"score":1-5,"note":"max 18 words"},"ca
 
       DD.board("fBoard", ST, 3, 3); DD.logTo("fLog", "Credit committee: deciding, structuring covenants and pricing, writing the default pre-mortem");
       const M = S.m;
-      const c = await ask(`You are the credit committee of a European lender deciding on a new ${amt}m ${type} (${tenor} years) to ${S.f.name || co}. Facts: ${JSON.stringify({ rating: S.f.rating, sector: S.f.sector, revenue_m: S.f.revenue_m, ebitda_m: S.f.ebitda_m, gross_leverage_pro_forma: +M.lev.toFixed(2), net_leverage_pro_forma: +M.nlev.toFixed(2), interest_cover: +M.icr.toFixed(2), fccr: +M.fccr.toFixed(2), shadow_rating: M.rating, pd_cumulative_pct: +(M.cpd * 100).toFixed(2), lgd_pct: +(M.lgd * 100).toFixed(0), required_margin_bps: Math.round(M.reqBps), five_c: S.b.five_c, signals: S.b.signals, maturities: M.wall })}.
-Return ONLY JSON: {"decision":"Approve|Approve with conditions|Decline","headline":"max 14 words","rationale":"max 60 words","covenants":[{"name":"e.g. Max net leverage","level":"e.g. 4.0x stepping down to 3.5x","why":"max 14 words"}] (3-4),"security":"security package, max 24 words","pricing":"margin and fees you would ask, max 20 words","conditions_precedent":["3"],"triggers":[{"kpi":"","threshold":"","action":"max 10 words"}] (4 early-warning triggers),"default_story":"Imagine this borrower defaults within the tenor. The most likely path, quarter by quarter, max 60 words","wrong_if":"what would make the committee wrong, max 20 words","questions":["5 questions for management"]}`);
+      const c = await ask(`You are the credit committee of a European lender deciding on a new ${amt}m ${type} (${tenor} years) to ${S.f.name || co}. Facts: ${JSON.stringify({ rating: S.f.rating, sector: S.f.sector, revenue_m: S.f.revenue_m, ebitda_m: S.f.ebitda_m, gross_leverage_pro_forma: +M.lev.toFixed(2), net_leverage_pro_forma: +M.nlev.toFixed(2), interest_cover: +M.icr.toFixed(2), fccr: +M.fccr.toFixed(2), shadow_rating: M.rating, pd_cumulative_pct: +(M.cpd * 100).toFixed(2), lgd_pct: +(M.lgd * 100).toFixed(0), required_margin_bps: Math.round(M.reqBps), covenant_guidance: `set max net leverage at least ${(M.nlev * 1.25).toFixed(1)}x (25% headroom over today's ${M.nlev.toFixed(1)}x) and min interest cover at most ${(M.icr * 0.75).toFixed(1)}x (today ${M.icr.toFixed(1)}x); step-downs may tighten later`, five_c: S.b.five_c, signals: S.b.signals, maturities: M.wall })}.
+Return ONLY JSON: {"decision":"Approve|Approve with conditions|Decline","headline":"max 14 words","rationale":"max 60 words","covenants":[{"name":"e.g. Max net leverage","level":"opening level first, e.g. 5.5x stepping down to 4.5x","why":"max 14 words"}] (3-4; follow covenant_guidance so nothing breaches on day one),"security":"security package, max 24 words","pricing":"margin and fees you would ask, max 20 words","conditions_precedent":["3"],"triggers":[{"kpi":"","threshold":"","action":"max 10 words"}] (4 early-warning triggers),"default_story":"Imagine this borrower defaults within the tenor. The most likely path, quarter by quarter, max 60 words","wrong_if":"what would make the committee wrong, max 20 words","questions":["5 questions for management"]}`);
       S.c = c.data;
       { const cv = S.c.covenants || [], lv = cv.find((v) => /leverage/i.test(v.name)), ic = cv.find((v) => /interest|cover|icr/i.test(v.name));
         const n1 = lv && parseFloat(String(lv.level).replace(",", ".")), n2 = ic && parseFloat(String(ic.level).replace(",", "."));
@@ -90,7 +94,7 @@ Return ONLY JSON: {"decision":"Approve|Approve with conditions|Decline","headlin
   function model() {
     const f = S.f, st = S.stress, nt = TYPE(S.type);
     const ebitda0 = num(f.ebitda_m), ebitda = ebitda0 * (1 + st.ebitda / 100);
-    const base = (f.tranches || []).filter((t) => num(t.amount_m) > 0).map((t) => ({ name: t.name || t.type, ...TYPE(t.type, t.name), amount: num(t.amount_m), rate: num(t.rate_pct) || 5, mat: num(t.maturity_year) || null, isNew: false }));
+    const base = (f.tranches || []).filter((t) => num(t.amount_m) > 0).map((t) => { const ty = TYPE(t.type, t.name), drawn = ty.label === "RCF" && t.drawn_m != null ? num(t.drawn_m) : num(t.amount_m); return { name: t.name || t.type, ...ty, amount: drawn, commitment: num(t.amount_m), rate: num(t.rate_pct) || 5, mat: num(t.maturity_year) || null, isNew: false }; });
     const newRate = nt.float ? 3 + (nt.rank === 1 ? 4 : 5) : nt.rank === 1 ? 6.5 : nt.rank === 2 ? 7.5 : 10;
     const tr = [...base, { name: `New ${S.type}`, ...nt, amount: S.amt, rate: newRate, mat: new Date().getFullYear() + S.tenor, isNew: true }];
     const debt = tr.reduce((a, t) => a + t.amount, 0), cash = num(f.cash_m), nd = debt - cash;
@@ -101,10 +105,11 @@ Return ONLY JSON: {"decision":"Approve|Approve with conditions|Decline","headlin
     const fccr = interest + amort > 0 ? (ebitda - capex - tax) / (interest + amort) : 99;
     const fcf = ebitda - capex - tax - interest;
     // shadow rating: leverage, coverage, business risk
-    const lp = nlev <= 1 ? 6 : nlev <= 2 ? 5 : nlev <= 3 ? 4 : nlev <= 4 ? 3 : nlev <= 5 ? 2 : nlev <= 6 ? 1 : 0;
-    const ip = icr >= 12 ? 6 : icr >= 8 ? 5 : icr >= 5 ? 4 : icr >= 3 ? 3 : icr >= 2 ? 2 : icr >= 1.2 ? 1 : 0;
-    const br = Math.max(0, 6 - Math.max(1, Math.min(6, num(f.business_risk) || 3)));
-    const idx = Math.max(0, Math.min(12, Math.round(((lp + ip + br) / 17) * 12)));
+    // shadow rating: leverage (60%) and interest cover (40%) mapped to agency-style bands, adjusted for business risk
+    const levIdx = nlev <= 1 ? 11 : nlev <= 2 ? 8 : nlev <= 3 ? 6 : nlev <= 4 ? 4 : nlev <= 5 ? 3 : nlev <= 6 ? 2 : nlev <= 7 ? 1 : 0;
+    const icrIdx = icr >= 10 ? 11 : icr >= 6 ? 8 : icr >= 4 ? 6 : icr >= 3 ? 4 : icr >= 2 ? 3 : icr >= 1.5 ? 2 : icr >= 1.1 ? 1 : 0;
+    const brAdj = [0, 2, 1, 0, -1, -1, -2].at(Math.max(1, Math.min(6, Math.round(num(f.business_risk) || 3))));
+    const idx = Math.max(0, Math.min(12, Math.round(0.6 * levIdx + 0.4 * icrIdx + brAdj)));
     const rating = LADDER[idx], pd = PD1Y[rating], cpd = 1 - Math.pow(1 - pd, S.tenor);
     // recovery waterfall at default: EBITDA falls 30% from today, sold at the distressed multiple, 5% admin costs
     const dm = num(f.distressed_multiple) || 5, evD = Math.max(0, ebitda0 * 0.7 * dm * 0.95);
@@ -124,7 +129,8 @@ Return ONLY JSON: {"decision":"Approve|Approve with conditions|Decline","headlin
     const ebitdaBreachLev = nd > 0 ? 1 - nd / st.covLev / ebitda0 : 1; // fall in EBITDA (from today) that breaches leverage
     const ebitdaBreachIcr = 1 - (st.covIcr * interest) / ebitda0;
     const debtCap = Math.max(0, Math.min(st.covLev * ebitda0 * 0.85 + cash - (debt - S.amt), ((ebitda0 * 0.85) / 2.5 / 0.075) - (debt - S.amt)));
-    const liq = cash + num(f.undrawn_rcf_m), burn = fcf < 0 ? -fcf / 12 : 0;
+    const undrawn = num(f.undrawn_rcf_m) || base.filter((t) => t.label === "RCF").reduce((a, t) => a + Math.max(0, t.commitment - t.amount), 0);
+    const liq = cash + undrawn, burn = fcf < 0 ? -fcf / 12 : 0;
     S.m = { tr, debt, cash, nd, ebitda, ebitda0, interest, amort, lev, nlev, icr, fccr, fcf, rating, idx, pd, cpd, lgd, recNew, rec, evD, equityLeft, el, elBps, capBps, reqBps, newRate, wall, ebitdaBreachLev, ebitdaBreachIcr, debtCap, liq, burn, runway: burn ? liq / burn : null, dm };
   }
 
@@ -148,7 +154,7 @@ Return ONLY JSON: {"decision":"Approve|Approve with conditions|Decline","headlin
     h += `<div class="two"><div class="card pad"><p class="eyebrow">Expected loss on the new ${esc(S.type)}</p><h3 style="font-size:22px;margin:4px 0">${mm(M.el)} over ${S.tenor} years</h3><div class="metric"><span>Probability of default</span><div class="gaugebar"><i style="width:${Math.min(100, M.cpd * 100 * 2)}%;background:var(--tomato)"></i></div><b>${pc(M.cpd, 1)} cumulative</b></div><div class="metric"><span>Loss given default</span><div class="gaugebar"><i style="width:${M.lgd * 100}%;background:var(--sun)"></i></div><b>${pc(M.lgd)}</b></div><div class="metric"><span>Exposure at default</span><div class="gaugebar"><i style="width:100%;background:var(--cobalt)"></i></div><b>${mm(S.amt)}</b></div><p class="note">EL = PD × LGD × EAD. LGD comes from the recovery waterfall.</p></div>
       <div class="card pad"><p class="eyebrow">Risk-based pricing</p><h3 style="font-size:22px;margin:4px 0">Breakeven margin ≈ ${Math.round(M.reqBps)} bps</h3><div class="metric"><span>Expected loss</span><div class="gaugebar"><i style="width:${Math.min(100, M.elBps / M.reqBps * 100)}%;background:var(--tomato)"></i></div><b>${Math.round(M.elBps)} bps a year</b></div><div class="metric"><span>Cost of capital</span><div class="gaugebar"><i style="width:${Math.min(100, M.capBps / M.reqBps * 100)}%;background:var(--cobalt)"></i></div><b>${Math.round(M.capBps)} bps</b></div><div class="metric"><span>Funding & costs</span><div class="gaugebar"><i style="width:${35 / M.reqBps * 100}%;background:var(--lilac)"></i></div><b>35 bps</b></div><p style="font-size:13.5px;margin:10px 0 0">${c && c.pricing ? "<b>Committee asks:</b> " + esc(c.pricing) : "Assumed coupon on the new facility: " + M.newRate.toFixed(1) + "%"}</p><p class="note">8% capital × Basel risk weight × 12% cost of equity, plus 35 bps. Simplified; banks use internal models.</p></div></div>`;
     // stress lab
-    h += `<div class="card pad stress" style="margin-top:16px" id="stressCard"><p class="eyebrow"><b>Covenant stress lab</b> · drag to break the deal</p><h3 style="font-size:22px;margin:4px 0">EBITDA can fall <span id="cushion">${pc(Math.max(0, Math.min(M.ebitdaBreachLev, M.ebitdaBreachIcr)))}</span> before a covenant breaks</h3>
+    h += `<div class="card pad stress" style="margin-top:16px" id="stressCard"><p class="eyebrow"><b>Covenant stress lab</b> · drag to break the deal</p><h3 style="font-size:22px;margin:4px 0" id="cushionH">${cushionText()}</h3>
       <div class="ctl"><label>EBITDA shock <b id="sEv">${S.stress.ebitda}%</b><input type="range" id="sE" min="-70" max="20" step="5" value="${S.stress.ebitda}"></label><label>Rate shock <b id="sRv">+${S.stress.rate} bps</b><input type="range" id="sR" min="0" max="500" step="25" value="${S.stress.rate}"></label><label>Max net leverage <b id="cLv">${S.stress.covLev.toFixed(1)}x</b><input type="range" id="cL" min="1" max="8" step="0.25" value="${S.stress.covLev}"></label><label>Min interest cover <b id="cIv">${S.stress.covIcr.toFixed(1)}x</b><input type="range" id="cI" min="1" max="6" step="0.25" value="${S.stress.covIcr}"></label></div>
       ${S.covNote ? `<div class="err" style="margin:10px 0">${esc(S.covNote)}</div>` : ""}<div id="stressOut">${stressOut()}</div><p class="note">Rate shock applies to floating-rate debt only. Covenant levels start where the committee would set them; move them to test a tighter or looser package.</p></div>`;
     // recovery waterfall + maturity wall
@@ -156,7 +162,7 @@ Return ONLY JSON: {"decision":"Approve|Approve with conditions|Decline","headlin
     h += `<div class="two"><div class="card pad"><p class="eyebrow">Recovery waterfall at default</p><h3 style="font-size:20px;margin:4px 0">Enterprise value at default ${mm(M.evD)}</h3><p style="margin:0;color:var(--ink-2);font-size:13px">EBITDA down 30% from today × ${M.dm.toFixed(1)}x distressed multiple, less 5% restructuring costs. Paid in order of seniority.</p><div class="tbl"><table class="wfall"><thead><tr><th>Ranking</th><th>Claims</th><th>Recovery</th><th></th></tr></thead><tbody>${[0, 1, 2, 3].filter((r) => M.tr.some((t) => t.rank === r)).map((r) => { const cl = M.tr.filter((t) => t.rank === r).reduce((a, t) => a + t.amount, 0); return `<tr${TYPE(S.type).rank === r ? ' style="background:#eeebff"' : ""}><td><b>${ranksName[r]}</b>${TYPE(S.type).rank === r ? " · new facility" : ""}</td><td>${mm(cl)}</td><td><b>${pc(M.rec[r])}</b></td><td><div class="rbar"><i style="width:${M.rec[r] * 100}%"></i></div></td></tr>`; }).join("")}<tr><td>Equity</td><td></td><td>${mm(M.equityLeft)}</td><td></td></tr></tbody></table></div></div>
       <div class="card pad"><p class="eyebrow">Maturity wall</p><h3 style="font-size:20px;margin:4px 0">When the debt falls due</h3>${wallSvg()}<p class="note">Refinancing risk peaks where the bars are tallest. The new facility is shown in gold.</p></div></div>`;
     // capital structure
-    h += `<div class="card pad" style="margin-top:16px"><p class="eyebrow">Capital structure · pro forma for the new facility</p><div class="tbl"><table><thead><tr><th>Instrument</th><th>Ranking</th><th>Amount</th><th>Coupon</th><th>Rate</th><th>Matures</th><th>× EBITDA (cumulative)</th></tr></thead><tbody>${(() => { let run = 0; return [...M.tr].sort((a, b) => a.rank - b.rank).map((t) => { run += t.amount; return `<tr${t.isNew ? ' style="background:#fff7e3"' : ""}><td><b>${esc(t.name)}</b></td><td>${ranksName[t.rank]}</td><td>${mm(t.amount)}</td><td>${t.rate.toFixed(1)}%${t.isNew ? " (assumed)" : ""}</td><td>${t.float ? "floating" : "fixed"}</td><td>${t.mat || "n/a"}</td><td>${x(run / M.ebitda0)}</td></tr>`; }).join(""); })()}</tbody></table></div><p class="note">${(f.estimated || []).length ? "Estimated by the agent: " + esc(f.estimated.join(", ")) + ". " : ""}Source: ${esc(f.fy || "latest")} accounts and filings found online. Verify against the latest audited statements.</p></div>`;
+    h += `<div class="card pad" style="margin-top:16px"><p class="eyebrow">Capital structure · pro forma for the new facility</p><div class="tbl"><table><thead><tr><th>Instrument</th><th>Ranking</th><th>Amount</th><th>Coupon</th><th>Rate</th><th>Matures</th><th>× EBITDA (cumulative)</th></tr></thead><tbody>${(() => { let run = 0; return [...M.tr].sort((a, b) => a.rank - b.rank).map((t) => { run += t.amount; return `<tr${t.isNew ? ' style="background:#fff7e3"' : ""}><td><b>${esc(t.name)}</b></td><td>${ranksName[t.rank]}</td><td>${mm(t.amount)}${t.label === "RCF" && t.commitment > t.amount ? ` <span style="color:var(--ink-3);font-size:12px">drawn of ${mm(t.commitment)}</span>` : ""}</td><td>${t.rate.toFixed(1)}%${t.isNew ? " (assumed)" : ""}</td><td>${t.float ? "floating" : "fixed"}</td><td>${t.mat || "n/a"}</td><td>${x(run / M.ebitda0)}</td></tr>`; }).join(""); })()}</tbody></table></div><p class="note">${(f.estimated || []).length ? "Estimated by the agent: " + esc(f.estimated.join(", ")) + ". " : ""}Source: ${esc(f.fy || "latest")} accounts and filings found online. Verify against the latest audited statements.</p></div>`;
     // 5C + news scan
     const fc = b.five_c || {};
     if (b.five_c) h += `<div class="card pad" style="margin-top:16px"><p class="eyebrow">The five Cs of credit</p><div class="fivec" style="margin-top:10px">${["character", "capacity", "capital", "collateral", "conditions"].map((k) => { const v = fc[k] || {}; const s = Math.max(0, Math.min(5, +v.score || 0)); return `<div><b>${k[0].toUpperCase() + k.slice(1)}</b><span class="dots">${"●".repeat(s)}${"○".repeat(5 - s)}</span><p>${esc(v.note || "")}</p></div>`; }).join("")}</div>${b.industry ? `<p style="margin:12px 0 0;font-size:13.5px"><b>Sector outlook:</b> ${esc(b.industry)}</p>` : ""}${b.collateral ? `<p style="margin:6px 0 0;font-size:13.5px"><b>Collateral available:</b> ${esc(b.collateral)}</p>` : ""}</div>`;
@@ -169,6 +175,7 @@ Return ONLY JSON: {"decision":"Approve|Approve with conditions|Decline","headlin
     $("fOut").innerHTML = h;
   }
 
+  function cushionText() { const c = Math.min(S.m.ebitdaBreachLev, S.m.ebitdaBreachIcr); return c <= 0 ? '<span class="dn">A covenant is already breached at today\'s EBITDA</span>' : `EBITDA can fall <span>${pc(c)}</span> before a covenant breaks`; }
   function stressOut() {
     const M = S.m, st = S.stress;
     const levH = M.nlev < 50 ? (st.covLev - M.nlev) / st.covLev : -1, icrH = M.icr < 50 ? (M.icr - st.covIcr) / st.covIcr : 1;
@@ -192,7 +199,7 @@ Return ONLY JSON: {"decision":"Approve|Approve with conditions|Decline","headlin
     else return;
     model();
     $("stressOut").innerHTML = stressOut();
-    $("cushion").textContent = pc(Math.max(0, Math.min(S.m.ebitdaBreachLev, S.m.ebitdaBreachIcr)));
+    $("cushionH").innerHTML = cushionText();
   });
 
   function paper() {
