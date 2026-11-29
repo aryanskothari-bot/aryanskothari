@@ -16,7 +16,7 @@
 <header class="top dark">
   <div class="wrap">
     <a class="brand" href="#top"><i class="logo">⬡</i>Diligence Desk</a>
-    <nav aria-label="Sections"><a href="#sourcing" data-go="sourcing">Deal sourcing</a><a href="#company" data-go="company">Company DD</a><a href="#stock" data-go="stock">Stock DD</a><a href="#credit" data-go="credit">Credit DD</a><a href="#firm">The firm</a><a href="#plans">Plans</a></nav>
+    <nav aria-label="Sections"><a href="#sourcing" data-go="sourcing">Deal sourcing</a><a href="#company" data-go="company">Company DD</a><a href="#stock" data-go="stock">Stock DD</a><a href="#credit" data-go="credit">Credit DD</a><a href="#model" data-go="model">Model</a><a href="#firm">The firm</a><a href="#plans">Plans</a></nav>
     <span class="sp"></span>
     <span class="status" data-status>Live web data</span>
     <a class="back" href="index.html">← Aryan's portfolio</a>
@@ -30,7 +30,7 @@
   <div class="glow" aria-hidden="true"></div>
   <div class="wrap">
     <div class="hcopy">
-      <p class="eyebrow"><b>AI due-diligence firm</b> · 4 desks · 21 agents · live sources</p>
+      <p class="eyebrow"><b>AI due-diligence firm</b> · 5 desks · 22 agents · live sources</p>
       <h1 id="hTitle">From first look to <em>investment committee.</em></h1>
       <p class="lead" id="hLead">Source buyers and targets across Europe, run a full 12-department due diligence on any company, or stress-test a listed stock for the next six months.</p>
       <div class="tabs" role="tablist" aria-label="Desks">
@@ -38,6 +38,7 @@
         <button role="tab" data-tab="company" aria-selected="false"><span>02</span>Company DD</button>
         <button role="tab" data-tab="stock" aria-selected="false"><span>03</span>Stock DD</button>
         <button role="tab" data-tab="credit" aria-selected="false"><span>04</span>Credit DD</button>
+        <button role="tab" data-tab="model" aria-selected="false"><span>05</span>Model</button>
       </div>
 
       <!-- search boxes, one per desk -->
@@ -86,6 +87,17 @@
         <input id="fTen" class="tiny" type="number" min="1" max="10" value="5" title="Tenor, years">
         <button class="btn gold" id="fRun" type="submit">Underwrite →</button>
       </form>
+      <form class="search" id="mForm" role="search" data-for="model" hidden>
+        <label class="sr" for="mCo">Company</label>
+        <input id="mCo" autocomplete="off" placeholder="Company or ticker, e.g. LVMH, Schneider Electric, Spotify" required>
+        <button class="btn gold" id="mRun" type="submit">Build model →</button>
+      </form>
+      <div class="examples" data-for="model" hidden><span>Try</span>
+        <button class="chip" data-mx="Schneider Electric">Schneider Electric</button>
+        <button class="chip" data-mx="LVMH">LVMH</button>
+        <button class="chip" data-mx="Spotify">Spotify</button>
+        <button class="chip" data-mx="Airbus">Airbus</button>
+      </div>
       <div class="examples" data-for="credit" hidden><span>Try</span>
         <button class="chip" data-fx="Atos|300|Term loan B|5">Atos · €300m TLB</button>
         <button class="chip" data-fx="Vallourec|200|Revolving credit facility|3">Vallourec · RCF</button>
@@ -184,6 +196,19 @@
 </section>
 
 <!-- ================= THE FIRM ================= -->
+<!-- ================= DESK 5: INTERACTIVE MODEL ================= -->
+<section class="desk" id="d-model" data-desk="model" hidden>
+  <div class="wrap" id="m-app">
+    <div class="sec-head"><div><p class="eyebrow"><b>Desk 05</b> · Interactive model</p><h2>Move an assumption, <em>watch the value move.</em></h2></div><p>The agent pulls three years of financials and sets starting assumptions. You get a live five-year model and DCF valuation that recalculates as you drag. Every step explains itself, and a guided tour walks you through it.</p></div>
+    <div class="board kb" id="mBoard"></div>
+    <div class="log" id="mLog" hidden></div>
+    <div id="mMsg"></div>
+    <div id="mOut" style="margin-top:16px">
+      <div class="card empty"><h3>Which company shall we model?</h3><p>Type a listed company for a value per share against today's price, or any company for an enterprise value.</p></div>
+    </div>
+  </div>
+</section>
+
 <!-- ================= DESK 4: CREDIT DD ================= -->
 <section class="desk" id="d-credit" data-desk="credit" hidden>
   <div class="wrap" id="f-app">
@@ -241,6 +266,7 @@
 <script src="assets/dd-company.js"></script>
 <script src="assets/dd-stock.js"></script>
 <script src="assets/dd-credit.js"></script>
+<script src="assets/dd-model.js"></script>
 <script src="assets/dd-business.js"></script>
 <script type="module" src="assets/dd-3d.js"></script>
 </body>
