@@ -17,7 +17,7 @@
       p: () => `You are the financial and tax due-diligence teams of a transaction-services firm. ${ctx()} ${RULES}
 ${BASE}
 The financial department ALSO returns: "snapshot":{"currency":"EUR|USD|GBP…","fy":"latest fiscal year","revenue_m":number,"revenue_growth_pct":number,"ebitda_reported_m":number,"ebitda_margin_pct":number,"net_debt_m":number,"fcf_conversion_pct":number,"employees":"approx."},"qoe":[3-5 quality-of-earnings adjustments {"item":"max 6 words","amount_m":number (positive = add-back, negative = deduction),"type":"one-off|run-rate|pro forma|accounting"}],"nwc":"working-capital view, max 22 words".
-Return ONLY JSON: {"company":{"name":"","hq":"","sector":"","ownership":"","summary":"max 35 words"},"financial":{...},"tax":{...}}` },
+Return ONLY JSON: {"company":{"name":"","hq":"","sector":"","ownership":"","summary":"max 35 words","found":true (false if no real company with this name can be identified)},"financial":{...},"tax":{...}}` },
     { keys: ["commercial", "operations", "esg"], q: (c) => `${c} market share competitors customers strategy growth`,
       p: (prev) => `You are the commercial, operational and ESG due-diligence teams. ${ctx()} ${RULES} ${facts(prev)}
 ${BASE}
@@ -44,6 +44,7 @@ Return ONLY JSON: {"valuation":{...},"integration":{...}}` },
     if (busy) return;
     const co = $("cCo").value.trim(); if (!co) { $("cCo").focus(); toast("Type a target company first"); return; }
     busy = true; $("cRun").disabled = true; $("cMsg").innerHTML = ""; $("cLog").innerHTML = "";
+    $("cAsk").hidden = true;
     S = { co, buyer: $("cBuyer").value.trim(), d: {}, sources: [], rag: {}, claims: window.__claims };
     $("cOut").innerHTML = '<div class="card pad"><div class="sk" style="height:120px"></div><div class="sk" style="height:300px;margin-top:14px"></div></div>';
     document.getElementById("c-app").scrollIntoView({ behavior: "smooth" });
@@ -67,6 +68,12 @@ Return ONLY JSON: {"valuation":{...},"integration":{...}}` },
       }
       render();
       DD.pulse("company");
+      if (S.company && S.company.found === false) {
+        DD.logTo("cLog", "Financial team: company not identified, stopping the other teams");
+        DD.board("cBoard", items, -1, 0);
+        DD.errTo("cMsg", `We could not identify a real company called "${co}". Check the spelling or add the country, e.g. "Believe SA France".`, null);
+        $("cOut").innerHTML = ""; busy = false; $("cRun").disabled = false; return;
+      }
     }
     if (failed === CALLS.length) { DD.board("cBoard", items, -1, 0); DD.errTo("cMsg", "The diligence teams could not reach the AI service. Please try again in a minute.", run); $("cOut").innerHTML = ""; busy = false; $("cRun").disabled = false; return; }
     // investment committee
@@ -84,6 +91,7 @@ Return ONLY JSON: {"score":0-100,"verdict":"Proceed|Proceed with conditions|Do n
     const h = store.get("dd_hist", []).filter((x) => x.toLowerCase() !== co.toLowerCase()); h.unshift(co); store.set("dd_hist", h.slice(0, 6));
     busy = false; $("cRun").disabled = false; DD.pulse("done");
     window.dispatchEvent(new CustomEvent("dd:company-done", { detail: S }));
+    if (S.ic) { const snap = S; DD.followup("cAsk", () => ({ company: snap.company, departments: snap.d, ic: snap.ic, claims: snap.claims }), "investment committee of a due-diligence firm", snap.co)._seed(["What would change your verdict?", "Which red flag should we test first?", "What price would make this deal work?"]); }
   }
 
   /* ---------- helpers ---------- */
@@ -167,7 +175,10 @@ Return ONLY JSON: {"score":0-100,"verdict":"Proceed|Proceed with conditions|Do n
     const vt = S.ic ? S.rag.ic : "";
     let h = `<div class="verdict rv in">${DD.gauge(sc, S.ic ? "IC SCORE" : "INTERIM")}<div><p class="eyebrow">${S.ic ? "Investment committee verdict" : `Diligence in progress · ${done}/11 departments`}${S.buyer ? " · buyer: " + esc(S.buyer) : ""}</p><h2>${esc(S.ic ? S.ic.headline : co.name)}</h2><p>${esc(S.ic ? S.ic.summary : co.summary || "Departments are reviewing the target.")}</p></div>${S.ic ? `<span class="vtag ${vt}">${esc(S.ic.verdict)}</span>` : ""}</div>`;
     const sn = (S.d.financial || {}).snapshot;
-    if (sn) h += `<div class="kpis"><div class="kpi"><small>Revenue ${esc(sn.fy || "")}</small><b>${m(sn.revenue_m)}</b><em>${num(sn.revenue_growth_pct) != null ? (sn.revenue_growth_pct > 0 ? "+" : "") + sn.revenue_growth_pct + "% y/y" : ""}</em></div><div class="kpi"><small>EBITDA reported</small><b>${m(sn.ebitda_reported_m)}</b><em>${num(sn.ebitda_margin_pct) != null ? sn.ebitda_margin_pct + "% margin" : ""}</em></div><div class="kpi"><small>Adjusted EBITDA</small><b>${m(adjEbitda())}</b><em>after QoE</em></div><div class="kpi"><small>Net debt</small><b>${m(sn.net_debt_m)}</b><em>${num(sn.net_debt_m) != null && adjEbitda() ? (sn.net_debt_m / adjEbitda()).toFixed(1) + "x adj. EBITDA" : ""}</em></div><div class="kpi"><small>Cash conversion</small><b>${num(sn.fcf_conversion_pct) != null ? sn.fcf_conversion_pct + "%" : "n/a"}</b><em>FCF / EBITDA</em></div><div class="kpi"><small>People</small><b>${esc(sn.employees || "n/a")}</b><em>${esc(co.hq || "")}</em></div></div>`;
+    if (sn) { const ae = adjEbitda(), nd = num(sn.net_debt_m), neg = ae != null && ae <= 0;
+      const lev = nd == null ? "" : nd <= 0 ? "net cash position" : neg ? "n/m: EBITDA negative" : (nd / ae).toFixed(1) + "x adj. EBITDA";
+      const cc = neg ? "n/m" : num(sn.fcf_conversion_pct) != null ? sn.fcf_conversion_pct + "%" : "n/a";
+      h += `<div class="kpis"><div class="kpi"><small>Revenue ${esc(sn.fy || "")}</small><b>${m(sn.revenue_m)}</b><em>${num(sn.revenue_growth_pct) != null ? (sn.revenue_growth_pct > 0 ? "+" : "") + sn.revenue_growth_pct + "% y/y" : ""}</em></div><div class="kpi"><small>EBITDA reported</small><b class="${num(sn.ebitda_reported_m) < 0 ? "dn" : ""}">${m(sn.ebitda_reported_m)}</b><em>${num(sn.ebitda_margin_pct) != null ? sn.ebitda_margin_pct + "% margin" : ""}</em></div><div class="kpi"><small>Adjusted EBITDA</small><b class="${neg ? "dn" : ""}">${m(ae)}</b><em>after QoE</em></div><div class="kpi"><small>${nd != null && nd < 0 ? "Net cash" : "Net debt"}</small><b>${nd == null ? "n/a" : m(Math.abs(nd))}</b><em>${lev}</em></div><div class="kpi"><small>Cash conversion</small><b>${cc}</b><em>${neg ? "not meaningful while loss-making" : "FCF / EBITDA"}</em></div><div class="kpi"><small>People</small><b>${esc(sn.employees || "n/a")}</b><em>${esc(co.hq || "")}</em></div></div>`; }
     const br = bridge(), fb = football();
     if (br || fb) h += `<div class="two">${br}${fb}</div>`;
     const se = sensHtml(), mx = matrix();

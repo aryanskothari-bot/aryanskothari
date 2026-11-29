@@ -20,6 +20,7 @@
   const HERO = {
     sourcing: { t: 'Find the right <em>buyer</em> for any European company.', l: "Type a company. Four agents read live sources, build the buyer or target universe, score each name on eight pillars and draft a first deal memo.", s: [["8", "counterparties"], ["8", "pillars scored"], ["4", "agents"]] },
     company: { t: 'Twelve departments. <em>One verdict.</em>', l: "Check the seller's claims before you sign anything, then let twelve teams review the target. The investment committee decides, and writes the pre-mortem: how this deal could fail.", s: [["12", "departments"], ["60+", "data-room requests"], ["1", "IC verdict"]] },
+    credit: { t: 'Will we get our money <em>back?</em>', l: "Capital structure, ratios, shadow rating, expected loss and pricing, covenant stress, recovery at default and an early-warning news scan. The credit committee decides.", s: [["5", "credit agents"], ["13", "rating notches"], ["1", "committee decision"]] },
     stock: { t: 'The next six months, <em>in probabilities.</em>', l: "Live prices, quant risk and 3,000 simulated paths, plus fundamentals, catalysts and bull, base and bear cases from the research desk.", s: [["3,000", "simulated paths"], ["126", "trading days"], ["3", "scenarios"]] },
   };
 
@@ -39,11 +40,12 @@
   }
   document.querySelectorAll(".tabs [data-tab]").forEach((b) => (b.onclick = () => show(b.dataset.tab)));
   document.querySelectorAll("[data-go]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); show(a.dataset.go, true); }));
+  addEventListener("hashchange", () => { const h = location.hash.slice(1); if (HERO[h] && h !== current) show(h); });
   const start = location.hash.slice(1);
   show(HERO[start] ? start : "sourcing");
 
   // department directory with a light 3D tilt
-  $("deptGrid").innerHTML = DEPTS.map((d, i) => `<div class="dept rv"><span class="no">${String(i + 1).padStart(2, "0")}</span><i>${d[2]}</i><b>${d[1]}</b><small>${d[3]}</small></div>`).join("");
+  $("deptGrid").innerHTML = [...DEPTS, ["credit", "Credit committee", "🏦", "Ratios, shadow rating, expected loss, covenant stress, recovery waterfall and the lending decision."]].map((d, i) => `<div class="dept rv"><span class="no">${String(i + 1).padStart(2, "0")}</span><i>${d[2]}</i><b>${d[1]}</b><small>${d[3]}</small></div>`).join("");
   if (matchMedia("(hover:hover)").matches) document.querySelectorAll(".dept").forEach((el) => {
     el.onmousemove = (e) => { const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; el.style.transform = `perspective(700px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateY(-3px)`; };
     el.onmouseleave = () => (el.style.transform = "");
@@ -64,7 +66,37 @@
     return `<div class="gauge"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${r}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="10"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="url(#${id})" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c * p} ${c}"/><defs><linearGradient id="${id}"><stop offset="0" stop-color="#8b7bff"/><stop offset="1" stop-color="#e8b44a"/></linearGradient></defs></svg><b>${Math.round(v)}</b><small>${label || "SCORE"}</small></div>`;
   }
 
-  window.DD = {
+  /* follow-up Q&A grounded in the report + live web */
+  function followup(el, getCtx, role, subject) {
+    const box = $(el); box.hidden = false;
+    if (!box.dataset.ready) {
+      box.dataset.ready = "1";
+      box.innerHTML = `<div class="card pad ask"><p class="eyebrow"><b>Ask the desk</b> · follow-up questions on this report</p><form class="askf"><label class="sr" for="${el}-q">Your question</label><input id="${el}-q" autocomplete="off" placeholder="e.g. What would change your verdict? Which risk matters most?"><button class="btn ink" type="submit">Ask →</button></form><div class="sugg"></div><div class="qa"></div></div>`;
+      const f = box.querySelector("form"), inp = box.querySelector("input"), qa = box.querySelector(".qa"), sg = box.querySelector(".sugg");
+      const askIt = async (q) => {
+        if (!q) return; inp.value = ""; const btn = f.querySelector("button"); btn.disabled = true;
+        const item = document.createElement("div"); item.className = "qi"; item.innerHTML = `<b>${App.esc(q)}</b><div class="sk" style="height:48px;margin-top:6px"></div>`; qa.prepend(item);
+        try {
+          const ctx = JSON.stringify(box._ctx()).slice(0, 9000);
+          const r = await App.ask(`You are the ${box._role}. Answer the user's question about ${box._subject}. Use the report below first, then the live web results; if neither answers it, say what is unknown and how to find out. Plain English, max 120 words, no investment or medical advice.
+REPORT: ${ctx}
+QUESTION: ${q}
+Return ONLY JSON: {"answer":"","confidence":"high|medium|low","follow_ups":["2 short next questions"]}`, `${box._subject} ${q}`.slice(0, 190));
+          const d = r.data;
+          item.innerHTML = `<b>${App.esc(q)}</b><p>${App.esc(d.answer || "No answer.")}</p><span class="tag ${d.confidence === "high" ? "green" : d.confidence === "low" ? "red" : "amber"}">confidence: ${App.esc(d.confidence || "medium")}</span>${(r.sources || []).slice(0, 2).map((s) => App.safeUrl(s.url) ? ` <a href="${App.esc(s.url)}" target="_blank" rel="noopener noreferrer">↗ ${App.esc(String(s.title).slice(0, 50))}</a>` : "").join("")}`;
+          sg.innerHTML = (d.follow_ups || []).slice(0, 2).map((x) => `<button type="button" class="chip">${App.esc(x)}</button>`).join("");
+        } catch (e) { item.innerHTML = `<b>${App.esc(q)}</b><p class="dn">${App.esc(e.message || "Could not answer")}</p>`; }
+        btn.disabled = false;
+      };
+      f.onsubmit = (e) => { e.preventDefault(); askIt(inp.value.trim()); };
+      sg.onclick = (e) => { const c = e.target.closest(".chip"); if (c) askIt(c.textContent); };
+      box._seed = (list) => { sg.innerHTML = list.map((x) => `<button type="button" class="chip">${App.esc(x)}</button>`).join(""); };
+    }
+    box._ctx = getCtx; box._role = role; box._subject = subject;
+    return box;
+  }
+
+  window.DD = { followup,
     DEPTS, show, board, logTo, errTo, gauge,
     get tab() { return current; },
     goCompany(target, buyer) { show("company"); $("cCo").value = target || ""; $("cBuyer").value = buyer || ""; $("cForm").requestSubmit(); },

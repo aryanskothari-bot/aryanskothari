@@ -83,6 +83,18 @@ if (THREE && canvas) {
   const today = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 16), mat(GOLD)); today.position.copy(start); fan.add(today);
   fan.position.set(0.2, 0, 0);
 
+  // ---- credit DD: the capital stack, senior at the bottom, equity on top ----
+  const stack = new THREE.Group(); root.add(stack); fadeables.push([stack, "credit"]);
+  const layers = [[GOLD, 0.62, "senior"], [VIOLET, 0.5, "notes"], [CORAL, 0.38, "sub"], [MINT, 0.3, "equity"]];
+  const slabs = [];
+  layers.forEach(([col, h], i) => {
+    const w = 2.4 - i * 0.28, g = new THREE.Mesh(new THREE.BoxGeometry(w, h, w * 0.7), mat(col, 0.28));
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(g.geometry), lineMat(col, 0.9));
+    const y = -1.2 + layers.slice(0, i).reduce((a, l) => a + l[1] + 0.12, 0) + h / 2;
+    g.position.y = y; e.position.y = y; stack.add(g, e); slabs.push({ g, e, y, i });
+  });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.008, 6, 160), mat(0xcfc8ff, 0.4)); ring.rotation.x = Math.PI / 2; ring.position.y = -1.3; stack.add(ring);
+
   // modes
   let mode = "sourcing", fanT = 0, kick = 0;
   const allMats = (g) => { const out = []; g.traverse((o) => { if (o.material) out.push(o.material); }); out.forEach((m) => (m.userData.base = m.userData.base ?? m.opacity)); return out; };
@@ -112,8 +124,8 @@ if (THREE && canvas) {
     kick *= 0.94;
     core.rotation.y = t * 0.35; core.rotation.x = t * 0.18;
     const pul = 1 + Math.sin(t * 2.2) * 0.04 + kick * 0.25; inner.scale.setScalar(pul); halo.scale.setScalar(1 + kick * 0.5 + Math.sin(t * 1.3) * 0.05);
-    const coreScale = mode === "stock" ? 0.45 : 1; core.scale.lerp(v3.set(coreScale, coreScale, coreScale), Math.min(1, dt * 3));
-    core.position.lerp(v3.set(mode === "stock" ? start.x + 0.2 : 0, mode === "stock" ? start.y : 0, 0), Math.min(1, dt * 3));
+    const coreScale = mode === "stock" || mode === "credit" ? 0.45 : 1; core.scale.lerp(v3.set(coreScale, coreScale, coreScale), Math.min(1, dt * 3));
+    core.position.lerp(v3.set(mode === "stock" ? start.x + 0.2 : 0, mode === "stock" ? start.y : mode === "credit" ? 1.6 : 0, 0), Math.min(1, dt * 3));
     // network
     nodes.forEach((n) => {
       const a = n.a + t * n.s; n.m.position.set(Math.cos(a) * n.r, Math.sin(a) * n.r * 0.55 + n.tilt, Math.sin(a) * n.r * 0.6);
@@ -123,6 +135,9 @@ if (THREE && canvas) {
     // firm
     firm.rotation.y = t * 0.08;
     sats.forEach((s) => { const a = s.a + t * s.sp; s.s.position.set(Math.cos(a) * s.R, Math.sin(a) * s.R, 0); s.s.rotation.x = t; s.s.rotation.y = t * 1.3; });
+    // stack: slabs breathe and a stress wave runs up the structure
+    stack.rotation.y = t * 0.25;
+    slabs.forEach((sl) => { const wave = Math.max(0, Math.sin(t * 1.4 - sl.i * 0.9)) * 0.08; sl.g.position.y = sl.y + wave; sl.e.position.y = sl.y + wave; });
     // fan
     if (mode === "stock") fanT = Math.min(1, fanT + dt * 0.45);
     paths.forEach((l, i) => l.geometry.setDrawRange(0, Math.floor(Math.max(0, Math.min(1, fanT * 1.3 - (i % 10) * 0.03)) * (STEPS + 1))));
