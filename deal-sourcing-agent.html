@@ -20,7 +20,7 @@
     <a class="brand" href="#top"><i class="logo">⬡</i>Diligence Desk</a>
     <nav aria-label="Sections"><a href="#sourcing" data-go="sourcing">Deal sourcing</a><a href="#company" data-go="company">Company DD</a><a href="#stock" data-go="stock">Stock DD</a><a href="#analyst" data-go="analyst">Credit analyst</a><a href="#credit" data-go="credit">Credit DD</a><a href="#model" data-go="model">Model</a><a href="#firm">The firm</a><a href="#plans">Plans</a></nav>
     <span class="sp"></span>
-    <span class="status" data-status>Live web data</span>
+    <button class="plainsw" id="plainSw" type="button" aria-pressed="true" title="Swap finance jargon for plain words"><i></i><span>Plain words</span></button><span class="status" data-status>Live web data</span>
     <a class="back" href="index.html">← Aryan's portfolio</a>
   </div>
 </header>
@@ -35,6 +35,18 @@
       <p class="eyebrow"><b>AI due-diligence firm</b> · 5 desks · 22 agents · live sources</p>
       <h1 id="hTitle">From first look to <em>investment committee.</em></h1>
       <p class="lead" id="hLead">Source buyers and targets across Europe, run a full 12-department due diligence on any company, or stress-test a listed stock for the next six months.</p>
+      <form class="uni" id="uForm" role="search" aria-label="Ask about any company">
+        <label class="sr" for="uCo">Company</label>
+        <input id="uCo" autocomplete="off" placeholder="Type any company, then choose what you want to do" >
+        <div class="uni-i" role="group" aria-label="What do you want to do?">
+          <button type="button" data-u="buyers">🤝 Sell it / find buyers</button>
+          <button type="button" data-u="dd">🔍 Buy it</button>
+          <button type="button" data-u="lend">🏦 Lend to it</button>
+          <button type="button" data-u="stock">📈 Invest in its shares</button>
+          <button type="button" data-u="model">💶 What is it worth?</button>
+        </div>
+      </form>
+      <p class="uni-or">or pick a desk</p>
       <div class="tabs" role="tablist" aria-label="Desks">
         <button role="tab" data-tab="sourcing" aria-selected="true"><span>01</span>Deal sourcing</button>
         <button role="tab" data-tab="company" aria-selected="false"><span>02</span>Company DD</button>
@@ -301,6 +313,7 @@
 <script src="assets/dd-analyst.js"></script>
 <script src="assets/dd-pulse.js"></script>
 <script src="assets/dd-simple.js"></script>
+<script src="assets/dd-plain.js"></script>
 <script src="assets/dd-business.js"></script>
 <script type="module" src="assets/dd-3d.js"></script>
 <script src="assets/fx.js"></script>
