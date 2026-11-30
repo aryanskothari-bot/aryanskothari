@@ -18,7 +18,7 @@
 <header class="top dark">
   <div class="wrap">
     <a class="brand" href="#top"><i class="logo">⬡</i>Diligence Desk</a>
-    <nav aria-label="Sections"><a href="#sourcing" data-go="sourcing">Deal sourcing</a><a href="#company" data-go="company">Company DD</a><a href="#stock" data-go="stock">Stock DD</a><a href="#credit" data-go="credit">Credit DD</a><a href="#model" data-go="model">Model</a><a href="#firm">The firm</a><a href="#plans">Plans</a></nav>
+    <nav aria-label="Sections"><a href="#sourcing" data-go="sourcing">Deal sourcing</a><a href="#company" data-go="company">Company DD</a><a href="#stock" data-go="stock">Stock DD</a><a href="#analyst" data-go="analyst">Credit analyst</a><a href="#credit" data-go="credit">Credit DD</a><a href="#model" data-go="model">Model</a><a href="#firm">The firm</a><a href="#plans">Plans</a></nav>
     <span class="sp"></span>
     <span class="status" data-status>Live web data</span>
     <a class="back" href="index.html">← Aryan's portfolio</a>
@@ -41,6 +41,7 @@
         <button role="tab" data-tab="stock" aria-selected="false"><span>03</span>Stock DD</button>
         <button role="tab" data-tab="credit" aria-selected="false"><span>04</span>Credit DD</button>
         <button role="tab" data-tab="model" aria-selected="false"><span>05</span>Model</button>
+        <button role="tab" data-tab="analyst" aria-selected="false"><span>06</span>Credit analyst</button>
       </div>
 
       <!-- search boxes, one per desk -->
@@ -89,6 +90,13 @@
         <input id="fTen" class="tiny" type="number" min="1" max="10" value="5" title="Tenor, years">
         <button class="btn gold" id="fRun" type="submit">Underwrite →</button>
       </form>
+      <div class="examples" data-for="analyst" hidden><span>Jump to</span>
+        <button class="chip" data-ax="port">Portfolio & KRIs</button>
+        <button class="chip" data-ax="deal">New deal review</button>
+        <button class="chip" data-ax="ctrl">Controls & QA</button>
+        <button class="chip" data-ax="out">Outsourcing KPIs</button>
+        <button class="chip" data-ax="esg">ESG</button>
+      </div>
       <form class="search" id="mForm" role="search" data-for="model" hidden>
         <label class="sr" for="mCo">Company</label>
         <input id="mCo" autocomplete="off" placeholder="Company or ticker, e.g. LVMH, Schneider Electric, Spotify" required>
@@ -149,6 +157,7 @@
         <div class="pipe" id="pipe"></div>
         <div class="log" id="log" hidden></div>
         <div id="msg"></div>
+        <div class="card pad pulse" id="pulse"><div class="bar"><div><p class="eyebrow"><b>Live deal & news pulse</b> · Europe</p><h3 style="font-size:22px;margin-top:4px">What could happen next</h3></div><span class="sp"></span><select id="pSec" aria-label="Sector"><option value="">All sectors</option><option>Healthcare</option><option>Technology</option><option>Industrials</option><option>Consumer & retail</option><option>Financials</option><option>Energy & utilities</option><option>Media & telecom</option></select><select id="pCty" aria-label="Country"><option value="Europe">All Europe</option><option>France</option><option>Germany</option><option>UK</option><option>Italy</option><option>Spain</option><option>Nordics</option><option>Benelux</option></select><button class="btn sm" id="pGo" type="button">Refresh</button></div><div id="pOut"></div></div>
         <div id="out" style="margin-top:16px">
           <div class="card empty"><h3>Who are we sourcing for?</h3><p>Search a company above, or pick an example. Results, sources and the memo appear here.</p></div>
         </div>
@@ -214,6 +223,14 @@
   </div>
 </section>
 
+<!-- ================= DESK 6: CREDIT ANALYST ================= -->
+<section class="desk" id="d-analyst" data-desk="analyst" hidden>
+  <div class="wrap" id="a-app">
+    <div class="sec-head"><div><p class="eyebrow"><b>Desk 06</b> · Credit analyst · portfolio risk & governance</p><h2>The second line, <em>in one screen.</em></h2></div><p>What a portfolio-risk and governance analyst does every month: portfolio KRIs for the risk committee, credit review of new acquisition-finance and asset-backed deals, the control self-assessment and QA sampling, outsourcing KPIs and ESG.</p></div>
+    <div id="aApp"></div>
+  </div>
+</section>
+
 <!-- ================= DESK 4: CREDIT DD ================= -->
 <section class="desk" id="d-credit" data-desk="credit" hidden>
   <div class="wrap" id="f-app">
@@ -274,6 +291,8 @@
 <script src="assets/dd-credit.js"></script>
 <script src="assets/dd-model.js"></script>
 <script src="assets/dd-lab.js"></script>
+<script src="assets/dd-analyst.js"></script>
+<script src="assets/dd-pulse.js"></script>
 <script src="assets/dd-business.js"></script>
 <script type="module" src="assets/dd-3d.js"></script>
 <script src="assets/fx.js"></script>
