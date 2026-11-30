@@ -42,8 +42,7 @@
     [/\bVaR\b/g, "bad-day loss"], [/\bvolatility\b/gi, "how bumpy the price is"], [/\bMonte Carlo\b/gi, "thousands of simulations"], [/\bpre-mortem\b/gi, "how this could fail"], [/\bKRIs\b/g, "risk checks"], [/\bKRI\b/g, "risk check"],
     [/\bRCSA\b/g, "risk self-check"], [/\bdrawdown\b/gi, "biggest fall"], [/\bbeta\b/g, "market sensitivity"], [/\bmomentum\b/gi, "recent trend"], [/\bLBO\b/g, "buyout with debt"], [/\bTLB\b/g, "term loan"], [/\bbps\b/g, "hundredths of a %"],
   ];
-  const ORIG = new WeakMap(); let on = true;
-  try { on = localStorage.getItem("dd_plain") !== "0"; } catch (e) {}
+  const ORIG = new WeakMap(); const on = true;
   const SKIP = "SCRIPT,STYLE,TEXTAREA,INPUT,SELECT,OPTION,CODE,PRE,NOSCRIPT";
   const scope = () => document.querySelectorAll(".desk, #firm, #plans, .dhero .lead");
   function walk(root, fn) { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (!n.nodeValue.trim() || (n.parentNode && (SKIP.includes(n.parentNode.nodeName) || n.parentNode.closest(".nogl, q, .an-memo footer"))) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) }); const list = []; while (w.nextNode()) list.push(w.currentNode); list.forEach(fn); }
@@ -53,8 +52,22 @@
   function apply() { if (busy) return; busy = true; scope().forEach((r) => walk(r, on ? plain : expert)); busy = false; }
   let t = 0; const mo = new MutationObserver(() => { if (!on || busy) return; clearTimeout(t); t = setTimeout(apply, 120); });
   mo.observe(document.body, { childList: true, subtree: true, characterData: true });
-  const sw = $("plainSw");
-  const paint = () => { if (sw) { sw.setAttribute("aria-pressed", on); sw.querySelector("span").textContent = on ? "Plain words" : "Expert terms"; } document.documentElement.classList.toggle("plain", on); };
-  if (sw) sw.onclick = () => { on = !on; try { localStorage.setItem("dd_plain", on ? "1" : "0"); } catch (e) {} paint(); apply(); App.toast(on ? "Plain words on: jargon swapped for everyday words" : "Expert terms on"); };
-  paint(); setTimeout(apply, 300);
+  setTimeout(apply, 300);
+  /* ---------- 3. tidy: keep results short and scannable ---------- */
+  function tidy(root) {
+    root.querySelectorAll("p, .labx, li").forEach((el) => {
+      if (el.dataset.td || el.closest(".sv, .an-co-k, .an-ex, .an-memo, form, .nogl, summary, .labpitch, .mb-ans, .tidy-skip")) return;
+      el.dataset.td = 1; const n = el.textContent.trim().length;
+      if (n > 230) { el.classList.add("tidy"); const b = document.createElement("button"); b.type = "button"; b.className = "tidy-more"; b.textContent = "more"; b.onclick = (e) => { e.stopPropagation(); const o = el.classList.toggle("open"); b.textContent = o ? "less" : "more"; }; el.after(b); }
+    });
+    root.querySelectorAll("ul, ol").forEach((ul) => {
+      if (ul.dataset.td || ul.closest(".an-memo footer, nav, .nogl, .tidy-skip")) return; ul.dataset.td = 1;
+      const items = [...ul.children].filter((x) => x.tagName === "LI"); if (items.length <= 5) return;
+      items.slice(4).forEach((x) => x.classList.add("tidy-hide"));
+      const b = document.createElement("button"); b.type = "button"; b.className = "tidy-more"; b.textContent = `+${items.length - 4} more`;
+      b.onclick = () => { const o = ul.classList.toggle("tidy-all"); b.textContent = o ? "show less" : `+${items.length - 4} more`; }; ul.after(b);
+    });
+    root.querySelectorAll(".an-ex").forEach((x) => { if (x.dataset.td) return; x.dataset.td = 1; const b = document.createElement("button"); b.type = "button"; b.className = "tidy-more an-ex-t"; b.textContent = "ⓘ How it works"; b.onclick = () => { const o = x.classList.toggle("open"); b.textContent = o ? "Hide" : "ⓘ How it works"; }; (x.lastElementChild || x).append(b); });
+  }
+  let tq = 0; new MutationObserver(() => { clearTimeout(tq); tq = setTimeout(() => document.querySelectorAll(".desk").forEach(tidy), 160); }).observe(document.body, { childList: true, subtree: true });
 })();

@@ -18,12 +18,12 @@
     ["ic", "Investment committee", "🎯", "Weighs every department, ranks red flags and gives the verdict and SPA protections."],
   ];
   const HERO = {
-    analyst: { t: 'Portfolio risk, <em>under control.</em>', l: "For lenders: watch your loan book against risk limits, test new loans before you approve them, check your controls and track ESG risk. Load your own loans or try the demo.", s: [["7", "KRIs with limits"], ["2", "deal models"], ["4", "control tools"]] },
-    sourcing: { t: 'Find the right <em>buyer</em> for any European company.', l: "Type a company. Four agents read live sources, build the buyer or target universe, score each name on eight pillars and draft a first deal memo.", s: [["8", "counterparties"], ["8", "pillars scored"], ["4", "agents"]] },
-    company: { t: 'Twelve departments. <em>One verdict.</em>', l: "Check the seller's claims before you sign anything, then let twelve teams review the target. The investment committee decides, and writes the pre-mortem: how this deal could fail.", s: [["12", "departments"], ["60+", "data-room requests"], ["1", "IC verdict"]] },
-    model: { t: 'Move an assumption, <em>watch the value move.</em>', l: "A live five-year model and DCF for any company: revenue, margins, cash flow, discounting, terminal value and value per share, each step explained, with a guided tour and an interactive summary.", s: [["5", "forecast years"], ["9", "live drivers"], ["1", "value per share"]] },
-    credit: { t: 'Will we get our money <em>back?</em>', l: "Capital structure, ratios, shadow rating, expected loss and pricing, covenant stress, recovery at default and an early-warning news scan. The credit committee decides.", s: [["5", "credit agents"], ["13", "rating notches"], ["1", "committee decision"]] },
-    stock: { t: 'The next six months, <em>in probabilities.</em>', l: "Live prices, quant risk and 3,000 simulated paths, plus fundamentals, catalysts and bull, base and bear cases from the research desk.", s: [["3,000", "simulated paths"], ["126", "trading days"], ["3", "scenarios"]] },
+    analyst: { t: 'Portfolio risk, <em>under control.</em>', l: "Check any borrower, your loan book and its documents.", s: [["7", "KRIs with limits"], ["2", "deal models"], ["4", "control tools"]] },
+    sourcing: { t: 'Find the right <em>buyer</em> for any European company.', l: "Type a company. Get the best buyers or targets, scored.", s: [["8", "counterparties"], ["8", "pillars scored"], ["4", "agents"]] },
+    company: { t: 'Twelve departments. <em>One verdict.</em>', l: "Twelve expert teams review a company and give one verdict.", s: [["12", "departments"], ["60+", "data-room requests"], ["1", "IC verdict"]] },
+    model: { t: 'Move an assumption, <em>watch the value move.</em>', l: "A live valuation you can change with sliders.", s: [["5", "forecast years"], ["9", "live drivers"], ["1", "value per share"]] },
+    credit: { t: 'Will we get our money <em>back?</em>', l: "Can the company repay? A clear yes, no or yes-if.", s: [["5", "credit agents"], ["13", "rating notches"], ["1", "committee decision"]] },
+    stock: { t: 'The next six months, <em>in probabilities.</em>', l: "Where the share price could be in six months.", s: [["3,000", "simulated paths"], ["126", "trading days"], ["3", "scenarios"]] },
   };
 
   let current = "sourcing";

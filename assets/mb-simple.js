@@ -9,7 +9,7 @@
   /* ---------- 1. one sentence ---------- */
   const form = $("tripForm");
   if (form) {
-    form.insertAdjacentHTML("beforebegin", `<form class="mb-one" id="oneForm" role="search"><label class="sr" for="oneQ">What do you need?</label><input id="oneQ" autocomplete="off" placeholder="Say it in one sentence: “knee replacement, I live in Paris”"><button class="btn primary" type="submit">Find my options →</button><div class="mb-chips">${["Dental implants, I live in London", "Hip replacement, I live in Sydney", "IVF, I live in Paris", "Cataract surgery, I live in New York"].map((x) => `<button type="button" data-one="${x}">${x.split(",")[0]}</button>`).join("")}</div><p class="mb-or">or fill in the details below</p></form>`);
+    form.insertAdjacentHTML("beforebegin", `<form class="mb-one" id="oneForm" role="search"><label class="sr" for="oneQ">What do you need?</label><input id="oneQ" autocomplete="off" placeholder="e.g. knee replacement, I live in Paris"><button class="btn primary" type="submit">Find my options →</button><div class="mb-chips">${["Dental implants, I live in London", "Hip replacement, I live in Sydney", "IVF, I live in Paris", "Cataract surgery, I live in New York"].map((x) => `<button type="button" data-one="${x}">${x.split(",")[0]}</button>`).join("")}</div><p class="mb-or">or fill in the details below</p></form>`);
     const run = (q) => {
       const m = q.match(/^(.*?)(?:,|\.|\s+-\s+)?\s*(?:i\s+live\s+in|living\s+in|from|i'm\s+in|i\s+am\s+in|based\s+in|in)\s+(.+)$/i);
       const proc = (m ? m[1] : q).replace(/^(i\s+need|i\s+want|looking\s+for|need)\s+(an?\s+)?/i, "").trim(), from = m ? m[2].replace(/[.!]$/, "").trim() : "";
@@ -61,15 +61,29 @@
     [/\bcross-border (healthcare )?directive\b/gi, "EU rule for refunds abroad"], [/\breimburse(ment)?\b/gi, "refund"], [/\bco-?pay(ment)?\b/gi, "your share of the bill"], [/\binpatient\b/gi, "staying in hospital"], [/\boutpatient\b/gi, "same-day (no overnight stay)"],
     [/\bfit-to-fly\b/gi, "OK-to-fly"], [/\bdischarge letter\b/gi, "leaving-hospital letter"], [/\banaesthe?si(a|st)\b/gi, "anaesthesia (being put to sleep)"], [/\bconsultation\b/gi, "first meeting with the doctor"], [/\bGMV\b/g, "money spent through the platform"],
   ];
-  const ORIG = new WeakMap(); let on = true; try { on = localStorage.getItem("mb_plain") !== "0"; } catch (e) {}
+  const ORIG = new WeakMap(); const on = true;
   const SKIP = "SCRIPT,STYLE,TEXTAREA,INPUT,SELECT,OPTION,CODE,PRE,NOSCRIPT";
   function walk(root, fn) { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (!n.nodeValue.trim() || (n.parentNode && (SKIP.includes(n.parentNode.nodeName) || n.parentNode.closest(".nogl,.leaflet-container"))) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) }); const L = []; while (w.nextNode()) L.push(w.currentNode); L.forEach(fn); }
-  function plain(n) { const o = ORIG.has(n) ? ORIG.get(n) : n.nodeValue; let t = o; for (const [re, rep] of G) t = t.replace(re, rep); t = t.replace(/\(fertility treatment\) \(fertility treatment\)/g, "(fertility treatment)").replace(/IVF \(fertility treatment\) \(fertility treatment\)/g, "IVF (fertility treatment)"); if (t !== o) { ORIG.set(n, o); if (n.nodeValue !== t) n.nodeValue = t; } }
+  function plain(n) { const o = ORIG.has(n) ? ORIG.get(n) : n.nodeValue; let t = o; for (const [re, rep] of G) t = t.replace(re, (mm) => (/^[A-Z][a-z]/.test(mm) ? rep.charAt(0).toUpperCase() + rep.slice(1) : rep)); t = t.replace(/\(fertility treatment\) \(fertility treatment\)/g, "(fertility treatment)").replace(/IVF \(fertility treatment\) \(fertility treatment\)/g, "IVF (fertility treatment)"); if (t !== o) { ORIG.set(n, o); if (n.nodeValue !== t) n.nodeValue = t; } }
   function expert(n) { if (ORIG.has(n)) { n.nodeValue = ORIG.get(n); ORIG.delete(n); } }
   let busy = false; const apply = () => { if (busy) return; busy = true; walk(document.querySelector("main") || document.body, on ? plain : expert); const d = $("drawer"); if (d) walk(d, on ? plain : expert); busy = false; };
   let t = 0; new MutationObserver(() => { if (!on || busy) return; clearTimeout(t); t = setTimeout(apply, 150); }).observe(document.body, { childList: true, subtree: true, characterData: true });
-  const cur = $("cur");
-  if (cur) { cur.insertAdjacentHTML("beforebegin", `<button class="mb-plain" id="mbPlain" type="button" aria-pressed="${on}" title="Swap medical jargon for everyday words"><i></i><span>${on ? "Plain words" : "Medical terms"}</span></button>`);
-    $("mbPlain").onclick = () => { on = !on; try { localStorage.setItem("mb_plain", on ? "1" : "0"); } catch (e) {} const b = $("mbPlain"); b.setAttribute("aria-pressed", on); b.querySelector("span").textContent = on ? "Plain words" : "Medical terms"; apply(); }; }
   setTimeout(apply, 400);
+  /* ---------- 3. tidy: keep results short and scannable ---------- */
+  function tidy(root) {
+    root.querySelectorAll("p, .labx, li").forEach((el) => {
+      if (el.dataset.td || el.closest(".sv, .an-co-k, .an-ex, .an-memo, form, .nogl, summary, .labpitch, .mb-ans, .dd-docs, .tidy-skip")) return;
+      el.dataset.td = 1; const n = el.textContent.trim().length;
+      if (n > 230) { el.classList.add("tidy"); const b = document.createElement("button"); b.type = "button"; b.className = "tidy-more"; b.textContent = "more"; b.onclick = (e) => { e.stopPropagation(); const o = el.classList.toggle("open"); b.textContent = o ? "less" : "more"; }; el.after(b); }
+    });
+    root.querySelectorAll("ul, ol").forEach((ul) => {
+      if (ul.dataset.td || ul.closest(".an-memo footer, nav, .nogl, .tidy-skip")) return; ul.dataset.td = 1;
+      const items = [...ul.children].filter((x) => x.tagName === "LI"); if (items.length <= 5) return;
+      items.slice(4).forEach((x) => x.classList.add("tidy-hide"));
+      const b = document.createElement("button"); b.type = "button"; b.className = "tidy-more"; b.textContent = `+${items.length - 4} more`;
+      b.onclick = () => { const o = ul.classList.toggle("tidy-all"); b.textContent = o ? "show less" : `+${items.length - 4} more`; }; ul.after(b);
+    });
+    root.querySelectorAll(".an-ex").forEach((x) => { if (x.dataset.td) return; x.dataset.td = 1; const b = document.createElement("button"); b.type = "button"; b.className = "tidy-more an-ex-t"; b.textContent = "ⓘ How it works"; b.onclick = () => { const o = x.classList.toggle("open"); b.textContent = o ? "Hide" : "ⓘ How it works"; }; (x.lastElementChild || x).append(b); });
+  }
+  let tq = 0; new MutationObserver(() => { clearTimeout(tq); tq = setTimeout(() => document.querySelectorAll("#list, #drawer, #os, #clinics, #employers, #opinion").forEach(tidy), 160); }).observe(document.body, { childList: true, subtree: true });
 })();
