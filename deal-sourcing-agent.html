@@ -18,10 +18,10 @@
 <header class="top dark">
   <div class="wrap">
     <a class="brand" href="#top"><i class="logo">⬡</i>Diligence Desk</a>
-    <nav aria-label="Sections"><a href="#sourcing" data-go="sourcing">Deal sourcing</a><a href="#company" data-go="company">Company DD</a><a href="#stock" data-go="stock">Stock DD</a><a href="#analyst" data-go="analyst">Credit analyst</a><a href="#credit" data-go="credit">Credit DD</a><a href="#model" data-go="model">Model</a><a href="#firm">The firm</a><a href="#plans">Plans</a></nav>
+    <nav aria-label="Sections"><a href="#sourcing" data-go="sourcing">Deal sourcing</a><a href="#company" data-go="company">Company DD</a><a href="#stock" data-go="stock">Stock DD</a><a href="#analyst" data-go="analyst">Credit analyst</a><a href="#credit" data-go="credit">Credit DD</a><a href="#model" data-go="model">Model</a></nav>
     <span class="sp"></span>
-    <button class="plainsw" id="plainSw" type="button" aria-pressed="true" title="Swap finance jargon for plain words"><i></i><span>Plain words</span></button><span class="status" data-status>Live web data</span>
-    <a class="back" href="index.html">← Aryan's portfolio</a>
+    
+    <a class="back" href="index.html">← Portfolio</a>
   </div>
 </header>
 
@@ -152,7 +152,7 @@
 <!-- ================= DESK 1: SOURCING ================= -->
 <section class="desk" id="d-sourcing" data-desk="sourcing">
   <div class="wrap" id="s-app">
-    <div class="sec-head"><div><p class="eyebrow"><b>Desk 01</b> · Deal sourcing</p><h2>Find the right <em>counterparty.</em></h2></div><p>Four agents profile the company, build a universe of 8 strategic and financial counterparties, score them on eight pillars and draft the memo. Send any name straight to due diligence.</p></div>
+    <div class="sec-head"><div><p class="eyebrow"><b>Desk 01</b> · Deal sourcing</p><h2>Find the right <em>counterparty.</em></h2></div><p>Four agents profile the company, build a universe of 8 strategic and financial counterparties, score them on eight pillars and draft the memo.</p></div>
     <div class="ws">
       <aside class="side">
         <div class="card pad">
@@ -189,7 +189,7 @@
 <!-- ================= DESK 2: COMPANY DD ================= -->
 <section class="desk" id="d-company" data-desk="company" hidden>
   <div class="wrap" id="c-app">
-    <div class="sec-head"><div><p class="eyebrow"><b>Desk 02</b> · Company due diligence</p><h2>Twelve departments, <em>one verdict.</em></h2></div><p>Each department of the firm reviews the target in turn, flags red issues, and writes its data-room requests. The investment committee then gives a verdict and the protections to ask for in the SPA.</p></div>
+    <div class="sec-head"><div><p class="eyebrow"><b>Desk 02</b> · Company due diligence</p><h2>Twelve departments, <em>one verdict.</em></h2></div><p>Each department of the firm reviews the target in turn, flags red issues, and writes its data-room requests.</p></div>
     <div class="card pad claim" id="claimCard">
       <div class="bar"><div><p class="eyebrow"><b>Before you sign an LOI</b> · Claim check</p><h3 style="font-size:22px;margin-top:4px">Is the seller's story true?</h3></div><span class="sp"></span><label class="btn sm" for="clPdf" style="cursor:pointer">Upload CIM / teaser (PDF)</label><input type="file" id="clPdf" accept="application/pdf" hidden><button class="btn sm" id="clEx" type="button">Load example</button></div>
       <p style="margin:0 0 10px;color:var(--ink-2);font-size:14px">Paste claims from a teaser, CIM or pitch deck, one per line. Each claim is checked against public evidence and marked supported, contradicted or unverifiable, with the question to put to the seller.</p>
@@ -216,7 +216,7 @@
 <!-- ================= DESK 3: STOCK DD ================= -->
 <section class="desk" id="d-stock" data-desk="stock" hidden>
   <div class="wrap" id="k-app">
-    <div class="sec-head"><div><p class="eyebrow"><b>Desk 03</b> · Stock due diligence</p><h2>The next six months, <em>in probabilities.</em></h2></div><p>Live prices drive the quant desk: volatility, beta, momentum, drawdowns and 3,000 simulated paths. The research desk adds fundamentals, catalysts and bull, base and bear cases. You get ranges, not a single guess.</p></div>
+    <div class="sec-head"><div><p class="eyebrow"><b>Desk 03</b> · Stock due diligence</p><h2>The next six months, <em>in probabilities.</em></h2></div><p>Live prices drive the quant desk: volatility, beta, momentum, drawdowns and 3,000 simulated paths.</p></div>
     <div class="board kb" id="kBoard"></div>
     <div class="log" id="kLog" hidden></div>
     <div id="kMsg"></div>
@@ -232,7 +232,7 @@
 <!-- ================= DESK 5: INTERACTIVE MODEL ================= -->
 <section class="desk" id="d-model" data-desk="model" hidden>
   <div class="wrap" id="m-app">
-    <div class="sec-head"><div><p class="eyebrow"><b>Desk 05</b> · Interactive model</p><h2>Move an assumption, <em>watch the value move.</em></h2></div><p>The agent pulls three years of financials and sets starting assumptions. You get a live five-year model and DCF valuation that recalculates as you drag. Every step explains itself, and a guided tour walks you through it.</p></div>
+    <div class="sec-head"><div><p class="eyebrow"><b>Desk 05</b> · Interactive model</p><h2>Move an assumption, <em>watch the value move.</em></h2></div><p>The agent pulls three years of financials and sets starting assumptions.</p></div>
     <div class="board kb" id="mBoard"></div>
     <div class="log" id="mLog" hidden></div>
     <div id="mMsg"></div>
@@ -245,7 +245,7 @@
 <!-- ================= DESK 6: CREDIT ANALYST ================= -->
 <section class="desk" id="d-analyst" data-desk="analyst" hidden>
   <div class="wrap" id="a-app">
-    <div class="sec-head"><div><p class="eyebrow"><b>Desk 06</b> · Credit analyst · loan book risk</p><h2>Your loan book, <em>under control.</em></h2></div><p>For banks, private-credit funds and corporate lenders: watch the loan book against risk limits, check new loans before approving them, test your controls, grade outsourced services and track ESG risk. Load your own loans or use the demo data.</p></div>
+    <div class="sec-head"><div><p class="eyebrow"><b>Desk 06</b> · Credit analyst · loan book risk</p><h2>Your loan book, <em>under control.</em></h2></div><p>For banks, private-credit funds and corporate lenders: watch the loan book against risk limits, check new loans before approving them, test your controls, grade outsourced services and track ESG risk.</p></div>
     <div id="aApp"></div>
   </div>
 </section>
@@ -253,7 +253,7 @@
 <!-- ================= DESK 4: CREDIT DD ================= -->
 <section class="desk" id="d-credit" data-desk="credit" hidden>
   <div class="wrap" id="f-app">
-    <div class="sec-head"><div><p class="eyebrow"><b>Desk 04</b> · Credit due diligence</p><h2>Will we get our money <em>back?</em></h2></div><p>Five credit agents rebuild the capital structure, run the ratios, give a shadow rating, price the expected loss, stress the covenants, walk the recovery waterfall at default and scan the news for early-warning signals. The credit committee decides and writes the default pre-mortem.</p></div>
+    <div class="sec-head"><div><p class="eyebrow"><b>Desk 04</b> · Credit due diligence</p><h2>Will we get our money <em>back?</em></h2></div><p>Five credit agents rebuild the capital structure, run the ratios, give a shadow rating, price the expected loss, stress the covenants, walk the recovery waterfall at default and scan the news for early-warning signals.</p></div>
     <div class="board kb" id="fBoard"></div>
     <div class="log" id="fLog" hidden></div>
     <div id="fMsg"></div>
@@ -274,7 +274,7 @@
 
 <section class="sec" id="plans" style="padding-top:8px">
   <div class="wrap">
-    <div class="sec-head"><div><p class="eyebrow">Plans</p><h2>Diligence for deals <em>too small for McKinsey.</em></h2></div><p>Free while in beta. Paid plans open in 2027; join now and keep the founding price for life.</p></div>
+    <div class="sec-head"><div><p class="eyebrow">Plans</p><h2>Diligence for deals <em>too small for McKinsey.</em></h2></div><p>Free while in beta.</p></div>
     <div class="plans">
       <div class="plan"><p class="eyebrow">Free</p><div class="pp">€0</div><ul><li>3 full runs a month</li><li>Claim Check, 12 departments, stock desk</li><li>Markdown and CSV export</li></ul></div>
       <div class="plan"><p class="eyebrow">Per deal</p><div class="pp">€49<small> / company</small></div><ul><li>Claim Check from your CIM PDF</li><li>Full IC memo and pre-mortem</li><li>Scorecard to share with partners</li></ul></div>
