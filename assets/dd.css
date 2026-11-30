@@ -500,3 +500,16 @@ tr.sel{background:#eeebff}
 .sv-fold:not(.sv-open){max-height:460px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
 .sv-more{display:block;margin:-6px auto 18px;border:1px solid var(--rule-2);background:#fff;border-radius:99px;padding:10px 22px;font:600 14px var(--sans);cursor:pointer;color:var(--ink);box-shadow:0 10px 24px -16px rgba(11,31,59,.4);transition:transform .2s}.sv-more:hover{transform:translateY(-2px)}
 @media(max-width:760px){.sv-ls{grid-template-columns:1fr}}
+/* ---- one search box ---- */
+.uni{position:relative;z-index:2;max-width:860px;margin:22px 0 6px;padding:10px;border-radius:22px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 30px 60px -30px rgba(0,0,0,.5);animation:fadeUp .7s .2s ease both}
+.uni input{width:100%;border:0;border-radius:14px;padding:16px 18px;font:500 18px var(--sans);background:#fff;color:#0b1f3b;outline:0}.uni input:focus{box-shadow:0 0 0 3px rgba(184,115,51,.6)}
+.uni-i{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.uni-i button{flex:1 1 auto;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:99px;padding:10px 14px;font:600 13.5px var(--sans);cursor:pointer;transition:all .2s}
+.uni-i button:hover{background:#b87333;border-color:#b87333;transform:translateY(-2px);box-shadow:0 10px 24px -10px rgba(184,115,51,.9)}
+.uni-or{font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55);margin:14px 0 8px}
+/* ---- plain words switch ---- */
+.plainsw{display:inline-flex;gap:8px;align-items:center;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;border-radius:99px;padding:6px 12px 6px 6px;font:600 12.5px var(--sans);cursor:pointer;margin-right:8px}
+.plainsw i{position:relative;width:34px;height:20px;border-radius:99px;background:rgba(255,255,255,.25);transition:background .25s}.plainsw i::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .25s}
+.plainsw[aria-pressed=true] i{background:#b87333}.plainsw[aria-pressed=true] i::after{transform:translateX(14px)}
+@media(max-width:900px){.plainsw span{display:none}.uni-i button{flex:1 1 45%}}
+.dhero:not(.picked) form.search[data-for],.dhero:not(.picked) .examples[data-for]{display:none!important}
+.dhero:not(.picked) .tabs{opacity:.85}
