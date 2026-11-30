@@ -99,9 +99,9 @@ if (THREE && canvas) {
   let mode = "sourcing", fanT = 0, kick = 0;
   const allMats = (g) => { const out = []; g.traverse((o) => { if (o.material) out.push(o.material); }); out.forEach((m) => (m.userData.base = m.userData.base ?? m.opacity)); return out; };
   const groups = fadeables.map(([g, m]) => ({ g, m, mats: allMats(g), k: m === "sourcing" ? 1 : 0 }));
-  window.addEventListener("dd:tab", (e) => { mode = e.detail === "model" ? "stock" : e.detail; if (mode === "stock") fanT = 0; });
+  window.addEventListener("dd:tab", (e) => { mode = e.detail === "model" ? "stock" : e.detail === "analyst" ? "credit" : e.detail; if (mode === "stock") fanT = 0; });
   window.addEventListener("dd:pulse", () => { kick = 1; });
-  mode = (location.hash.slice(1) || "sourcing"); if (mode === "model") mode = "stock";
+  mode = (location.hash.slice(1) || "sourcing"); if (mode === "model") mode = "stock"; if (mode === "analyst") mode = "credit";
 
   // layout + parallax
   let W = 0, H = 0, mx = 0, my = 0;
