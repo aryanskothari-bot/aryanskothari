@@ -8,7 +8,7 @@
   // colour theory: DD = analogous cool triad (indigo, violet, cyan) + complementary gold accent.
   // MB = warm analogous (coral, peach, cream) + complementary teal accent.
   const PAL = {
-    dd: { a: [0.08, 0.07, 0.23], b: [0.43, 0.36, 1.0], c: [0.23, 0.82, 1.0], d: [0.91, 0.71, 0.29], alpha: 0.9 },
+    dd: { a: [0.04, 0.12, 0.23], b: [0.18, 0.36, 0.55], c: [0.07, 0.23, 0.39], d: [0.72, 0.45, 0.20], alpha: 0.85 },
     mb: { a: [0.99, 0.95, 0.91], b: [1.0, 0.62, 0.5], c: [1.0, 0.84, 0.74], d: [0.55, 0.85, 0.8], alpha: 0.42 },
   }[THEME];
 

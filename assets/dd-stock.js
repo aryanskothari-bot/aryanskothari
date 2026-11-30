@@ -132,7 +132,7 @@ Return ONLY JSON: {"company":{"sector":"","summary":"max 35 words"},"fundamental
       <div class="kpi"><small>P(up 6m)</small><b>${(k.mc.pUp * 100).toFixed(0)}%</b><em>simulated</em></div>
       <div class="kpi"><small>P(±10%)</small><b><span class="up">${(k.mc.p10 * 100).toFixed(0)}%</span> / <span class="dn">${(k.mc.m10 * 100).toFixed(0)}%</span></b><em>above +10 / below −10</em></div></div>`;
     h += `<div class="card pad" style="margin-top:16px"><div class="bar"><div><p class="eyebrow">Price history → six-month simulation</p><h3 style="font-size:20px;margin-top:4px">Where ${esc(q.symbol)} could be by ${new Date(Date.now() + 182 * 864e5).toLocaleDateString("en-GB", { month: "short", year: "numeric" })}</h3></div></div><div class="chart"><canvas id="kChart"></canvas></div>
-      <div class="legend2"><span><i style="background:#1d1a4f"></i>Price</span><span><i style="background:#e8b44a"></i>50-day</span><span><i style="background:#ff7a59"></i>200-day</span><span><i style="background:rgba(91,76,240,.35)"></i>90% / 50% simulated range</span><span><i style="background:#5b4cf0"></i>Median path</span>${r.scenarios ? '<span><i style="background:#2fbf8f"></i>Bull · base · bear targets</span>' : ""}</div></div>`;
+      <div class="legend2"><span><i style="background:#0b1f3b"></i>Price</span><span><i style="background:#b87333"></i>50-day</span><span><i style="background:#c2413b"></i>200-day</span><span><i style="background:rgba(91,76,240,.35)"></i>90% / 50% simulated range</span><span><i style="background:#2f5d8c"></i>Median path</span>${r.scenarios ? '<span><i style="background:#1f6f54"></i>Bull · base · bear targets</span>' : ""}</div></div>`;
     h += `<div class="two"><div class="card pad"><p class="eyebrow">Simulated six-month returns</p><h3 style="font-size:20px;margin:4px 0">Distribution of 3,000 paths</h3><div class="chart" style="height:220px"><canvas id="kHist"></canvas></div><p class="note">Resamples the last year of daily moves, with the drift set halfway between the stock's own trend and a 7% long-run equity return. Past moves do not predict future ones.</p></div>`;
     if (v && r.fundamentals) { const s = r.fundamentals.sub || {}, mt = r.fundamentals.metrics || {};
       h += `<div class="card pad"><p class="eyebrow">Research desk · Fundamentals</p><h3 style="font-size:20px;margin:4px 0">Quality score ${Math.round(v.fund)}/100</h3><div class="sub">${["growth", "profitability", "balance_sheet", "valuation", "moat", "management"].map((x) => `<div><span>${x.replace("_", " ").replace(/^./, (c) => c.toUpperCase())}</span><div class="b"><i style="width:${+s[x] || 0}%"></i></div><span>${+s[x] || "–"}</span></div>`).join("")}</div>
@@ -141,7 +141,7 @@ Return ONLY JSON: {"company":{"sector":"","summary":"max 35 words"},"fundamental
     h += `</div>`;
     if (v && r.scenarios) {
       const sc = r.scenarios, ps = ["bull", "base", "bear"].map((x) => +sc[x].prob || 0), tot = ps.reduce((a, b) => a + b, 0) || 1;
-      h += `<div class="card pad" style="margin-top:16px"><p class="eyebrow">Six-month scenarios · expected value</p><h3 style="font-size:20px;margin:4px 0">Probability-weighted move ${P(v.er, 1)}</h3><div class="probs">${["bull", "base", "bear"].map((x, i) => `<i style="width:${(ps[i] / tot) * 100}%;background:${["#2fbf8f", "#5b4cf0", "#ff7a59"][i]}"></i>`).join("")}</div>
+      h += `<div class="card pad" style="margin-top:16px"><p class="eyebrow">Six-month scenarios · expected value</p><h3 style="font-size:20px;margin:4px 0">Probability-weighted move ${P(v.er, 1)}</h3><div class="probs">${["bull", "base", "bear"].map((x, i) => `<i style="width:${(ps[i] / tot) * 100}%;background:${["#1f6f54", "#2f5d8c", "#c2413b"][i]}"></i>`).join("")}</div>
       ${r.bearNote ? `<p class="note">${esc(r.bearNote)}</p>` : ""}<div class="scen">${["bull", "base", "bear"].map((x, i) => `<div class="scn ${x}"><h4><span>${x[0].toUpperCase() + x.slice(1)} case</span><span class="mono">${Math.round((ps[i] / tot) * 100)}%</span></h4><div class="tp">${esc(cur)} ${px(sc[x].target)}</div><b class="${cls(sc[x].target / k.last - 1)}">${P(sc[x].target / k.last - 1, 1)}</b><p>${esc(sc[x].thesis)}</p></div>`).join("")}</div></div>`;
       const d = r.desk || {};
       h += `<div class="two"><div class="card pad"><p class="eyebrow">Trading desk view</p><h3 style="font-size:20px;margin:4px 0 8px">How a trading desk would frame it</h3><div class="k">Volatility</div>${esc(d.implied_vs_realised)}<div class="k">Positioning & consensus</div>${esc(d.positioning)} ${esc(r.consensus || "")}<div class="k">Possible edge</div>${esc(d.edge)}<div class="k">What would make us wrong</div>${esc(d.wrong_if)}<div class="k">Risk sizing</div>${esc(d.sizing)}<p class="note">Built on expected value, volatility-based sizing and implied versus realised volatility. Nothing here is investment advice.</p></div>
@@ -168,25 +168,25 @@ Return ONLY JSON: {"company":{"sector":"","summary":"max 35 words"},"fundamental
     function frame(now) {
       const p = still ? 1 : Math.min(1, (now - t0) / 1400), ease = 1 - Math.pow(1 - p, 3);
       x.clearRect(0, 0, w, h);
-      x.strokeStyle = "rgba(27,24,70,.07)"; x.lineWidth = 1; x.fillStyle = "#77749a"; x.font = "10px JetBrains Mono";
+      x.strokeStyle = "rgba(27,24,70,.07)"; x.lineWidth = 1; x.fillStyle = "#6b7a90"; x.font = "10px JetBrains Mono";
       for (let i = 0; i <= 4; i++) { const v = lo + (i / 4) * (hi - lo), y = Y(v); x.beginPath(); x.moveTo(padL, y); x.lineTo(w - padR, y); x.stroke(); x.fillText(px(v), w - padR + 6, y + 3); }
       x.setLineDash([4, 4]); x.strokeStyle = "rgba(27,24,70,.25)"; x.beginPath(); x.moveTo(X(N - 1), padT); x.lineTo(X(N - 1), h - padB); x.stroke(); x.setLineDash([]);
       x.fillText("today", X(N - 1) - 14, h - 8); x.fillText("+6m", X(total - 1) - 20, h - 8);
       const upto = Math.floor(ease * (total - 1));
       const line = (arr, col, lw, off = 0) => { x.strokeStyle = col; x.lineWidth = lw; x.beginPath(); let s = false; arr.forEach((v, i) => { if (v == null || i + off > upto) return; s ? x.lineTo(X(i + off), Y(v)) : (x.moveTo(X(i + off), Y(v)), (s = true)); }); x.stroke(); };
-      line(m200, "rgba(255,122,89,.85)", 1.5); line(m50, "rgba(232,180,74,.95)", 1.5); line(hist, "#1d1a4f", 2.2);
+      line(m200, "rgba(255,122,89,.85)", 1.5); line(m50, "rgba(232,180,74,.95)", 1.5); line(hist, "#0b1f3b", 2.2);
       if (upto > N - 1) {
         const lim = Math.min(H, upto - (N - 1));
         const band = (a, b, col) => { x.fillStyle = col; x.beginPath(); for (let t = 0; t <= lim; t++) x.lineTo(X(N - 1 + t), Y(cone[t][a])); for (let t = lim; t >= 0; t--) x.lineTo(X(N - 1 + t), Y(cone[t][b])); x.closePath(); x.fill(); };
         band(0, 4, "rgba(91,76,240,.13)"); band(1, 3, "rgba(91,76,240,.22)");
-        line(cone.slice(0, lim + 1).map((c) => c[2]), "#5b4cf0", 2, N - 1);
+        line(cone.slice(0, lim + 1).map((c) => c[2]), "#2f5d8c", 2, N - 1);
         if (lim === H) {
-          x.fillStyle = "#4a4770"; x.font = "10px JetBrains Mono";
+          x.fillStyle = "#3e4f66"; x.font = "10px JetBrains Mono";
           [[4, "95%"], [2, "median"], [0, "5%"]].forEach(([j, l]) => x.fillText(l, X(total - 1) - 42, Y(cone[H][j]) - 4));
-          if (sc) ["bull", "base", "bear"].forEach((s, i) => { const t = +sc[s].target; if (!(t > 0)) return; const y = Y(t), xx = X(total - 1); x.fillStyle = ["#2fbf8f", "#5b4cf0", "#ff7a59"][i]; x.beginPath(); x.arc(xx, y, 6, 0, 7); x.fill(); x.strokeStyle = "#fff"; x.lineWidth = 2; x.stroke(); });
+          if (sc) ["bull", "base", "bear"].forEach((s, i) => { const t = +sc[s].target; if (!(t > 0)) return; const y = Y(t), xx = X(total - 1); x.fillStyle = ["#1f6f54", "#2f5d8c", "#c2413b"][i]; x.beginPath(); x.arc(xx, y, 6, 0, 7); x.fill(); x.strokeStyle = "#fff"; x.lineWidth = 2; x.stroke(); });
         }
       }
-      x.fillStyle = "#1d1a4f"; x.beginPath(); x.arc(X(Math.min(N - 1, upto)), Y(hist[Math.min(N - 1, upto)]), 4, 0, 7); x.fill();
+      x.fillStyle = "#0b1f3b"; x.beginPath(); x.arc(X(Math.min(N - 1, upto)), Y(hist[Math.min(N - 1, upto)]), 4, 0, 7); x.fill();
       if (p < 1) requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
@@ -197,8 +197,8 @@ Return ONLY JSON: {"company":{"sector":"","summary":"max 35 words"},"fundamental
     f.forEach((v) => { const i = Math.floor(((v - lo) / (hi - lo)) * B); if (i >= 0 && i < B) bins[i]++; });
     const mx = Math.max(...bins), bw = (w - 20) / B, zero = 10 + ((0 - lo) / (hi - lo)) * (w - 20);
     bins.forEach((c, i) => { const mid = lo + ((i + 0.5) / B) * (hi - lo), bh = (c / mx) * (h - 34); x.fillStyle = mid >= 0 ? "rgba(47,191,143,.75)" : "rgba(255,122,89,.75)"; x.beginPath(); x.roundRect ? x.roundRect(10 + i * bw + 1, h - 20 - bh, bw - 2, bh, 3) : x.rect(10 + i * bw + 1, h - 20 - bh, bw - 2, bh); x.fill(); });
-    x.strokeStyle = "#1d1a4f"; x.setLineDash([3, 3]); x.beginPath(); x.moveTo(zero, 6); x.lineTo(zero, h - 20); x.stroke(); x.setLineDash([]);
-    x.fillStyle = "#77749a"; x.font = "10px JetBrains Mono"; x.fillText(P(lo), 10, h - 6); x.fillText("0%", zero - 8, h - 6); x.fillText(P(hi), w - 44, h - 6);
+    x.strokeStyle = "#0b1f3b"; x.setLineDash([3, 3]); x.beginPath(); x.moveTo(zero, 6); x.lineTo(zero, h - 20); x.stroke(); x.setLineDash([]);
+    x.fillStyle = "#6b7a90"; x.font = "10px JetBrains Mono"; x.fillText(P(lo), 10, h - 6); x.fillText("0%", zero - 8, h - 6); x.fillText(P(hi), w - 44, h - 6);
   }
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (S && S.k && !$("d-stock").hidden) { drawMain(); drawHist(); } }, 200); });
   window.addEventListener("dd:tab", (e) => { if (e.detail === "stock" && S && S.k) setTimeout(() => { drawMain(); drawHist(); }, 50); });

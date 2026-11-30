@@ -1,5 +1,5 @@
 /* Shared design layer. Themes: html[data-fx="dd"] (indigo/violet/cyan + gold), html[data-fx="mb"] (coral/peach/cream + teal) */
-html[data-fx="dd"]{--fx-1:#6d5bff;--fx-2:#3ad1ff;--fx-3:#e8b44a;--fx-ink:#e9e7ff;--fx-bg:#0f0d2b}
+html[data-fx="dd"]{--fx-1:#b87333;--fx-2:#8fa9c6;--fx-3:#e8d2b6;--fx-ink:#f2f5f8;--fx-bg:#0b1f3b}
 html[data-fx="mb"]{--fx-1:#ff5a36;--fx-2:#ffb08a;--fx-3:#1aa79a;--fx-ink:#16213a;--fx-bg:#fbf4ec}
 .fx-on ::selection{background:var(--fx-1);color:#fff}
 

@@ -213,3 +213,36 @@ html[data-fx2=night] .rlist li,
 html[data-fx2=night] .scenb button,
 html[data-fx2=night] .srcs a,
 html[data-fx2=night] td{border-color:var(--rule)!important;}
+
+/* ======================= PAPER (Diligence Desk, light & clean) =======================
+   60% warm off-white #f2f5f8 · 30% ink #0b1f3b and navy #123a63 · 10% emerald #2f5d8c; risk in muted red #c2413b */
+html[data-fx2=paper]{--edge:rgba(47,93,140,.75);--m-off:rgba(11,31,59,.16);--m-on:#2f5d8c;--bg:#f2f5f8}
+html[data-fx2=paper] body{background:#f2f5f8!important;color:#0b1f3b}
+html[data-fx2=paper] .fx2-bg{opacity:.55;filter:blur(60px)}
+html[data-fx2=paper] .fx2-bg i:nth-child(1){background:radial-gradient(closest-side,#dfe8f2,transparent);left:-14vmax;top:20vmax}
+html[data-fx2=paper] .fx2-bg i:nth-child(2){background:radial-gradient(closest-side,#e6dccf,transparent);right:-14vmax;top:50vmax}
+html[data-fx2=paper] .fx2-bg i:nth-child(3),html[data-fx2=paper] .fx2-bg i:nth-child(4){display:none}
+html[data-fx2=paper] .fx2-grain{opacity:.035}
+html[data-fx2=paper] .fx2-spot{background:radial-gradient(closest-side,rgba(47,93,140,.07),transparent)}
+html[data-fx2=paper] .fx2-intro{background:#f2f5f8;color:#0b1f3b}html[data-fx2=paper] .fx2-intro em{color:#2f5d8c}
+html[data-fx2=paper] .card,html[data-fx2=paper] .dcard,html[data-fx2=paper] .lab{background:#fff!important;border:1px solid #dce3ec!important;box-shadow:0 1px 0 rgba(11,31,59,.03),0 18px 40px -28px rgba(11,31,59,.22)!important}
+html[data-fx2=paper] h1 em,html[data-fx2=paper] h2 em{color:#2f5d8c}
+html[data-fx2=paper] .dhero h1 em{background:linear-gradient(90deg,#c9a27a,#e8d2b6,#c9a27a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fx2shine 9s linear infinite}
+html[data-fx2=paper] .eyebrow b{color:#2f5d8c}
+html[data-fx2=paper] .btn.primary,html[data-fx2=paper] .btn.ink{background:#2f5d8c;color:#fff;border-color:#2f5d8c}
+html[data-fx2=paper] .btn.gold{background:#2f5d8c;color:#fff;border-color:#2f5d8c}
+html[data-fx2=paper] .an-ring circle:first-child,html[data-fx2=paper] .pl-mid circle:first-child{stroke:rgba(11,31,59,.08)}
+html[data-fx2=paper] .an-card,html[data-fx2=paper] .an-light,html[data-fx2=paper] .an-dials>div,html[data-fx2=paper] .an-kr,html[data-fx2=paper] .pl-card{background:#f8fafc}
+html[data-fx2=paper] .an-g,html[data-fx2=paper] .hb>div{background:#e9eef4}
+html[data-fx2=paper] .an-heat i{background:rgba(47,93,140,calc(.05 + var(--a)*.7));color:#0b1f3b}
+html[data-fx2=paper] .pl-chips button.on,html[data-fx2=paper] .labtabs button.on:not(:last-child){background:#0b1f3b!important;color:#fff!important}
+html[data-fx2=paper] .an-hmg b{background:#0b1f3b;color:#fff;box-shadow:none}
+html[data-fx2=paper] .log{background:#0b1f3b!important;color:#c9d6e5}
+html[data-fx2=paper] main h2 em,html[data-fx2=paper] .sec-head h2 em{background:none!important;-webkit-text-fill-color:#2f5d8c;color:#2f5d8c!important;animation:none}
+html[data-fx2=paper] .labtabs button:last-child{background:#0b1f3b!important;color:#fff!important;border-color:#0b1f3b!important}
+html[data-fx2=paper] .an-ex>div{background:#eef3f8}html[data-fx2=paper] .an-ex>div:nth-child(2){background:#f3eee7}html[data-fx2=paper] .an-ex>div:nth-child(3){background:#f8f1e8}
+html[data-fx2=paper] .dhero{background:radial-gradient(900px 520px at 78% 30%,#1d4470 0,transparent 65%),radial-gradient(700px 480px at 10% 100%,#1d4470 0,transparent 60%),linear-gradient(160deg,#0b1f3b 0%,#102a4c 60%,#0b1f3b 100%)!important}
+html[data-fx2=paper] .btn.primary,html[data-fx2=paper] .btn.ink,html[data-fx2=paper] .btn.gold{background:#b87333!important;border-color:#b87333!important;color:#fff!important;box-shadow:0 10px 24px -12px rgba(184,115,51,.8)}
+html[data-fx2=paper] main h2 em,html[data-fx2=paper] .sec-head h2 em{-webkit-text-fill-color:#b87333;color:#b87333!important}
+html[data-fx2=paper] .eyebrow b{color:#b87333}
+html[data-fx2=paper] input[type=range]{accent-color:#2f5d8c}

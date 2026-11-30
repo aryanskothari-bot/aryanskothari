@@ -8,7 +8,7 @@
 
   function intro() {
     if (RM) return; try { if (sessionStorage.getItem("fx2i_" + T)) return; sessionStorage.setItem("fx2i_" + T, 1); } catch (e) {}
-    const txt = { night: "Diligence <em>Desk.</em>", sunrise: "Medi<em>Bridge.</em>", studio: "Aryan <em>Kothari.</em>" }[T];
+    const txt = { night: "Diligence <em>Desk.</em>", paper: "Diligence <em>Desk.</em>", sunrise: "Medi<em>Bridge.</em>", studio: "Aryan <em>Kothari.</em>" }[T];
     const el = make("fx2-intro", `<b>${txt}</b>`); setTimeout(() => el.remove(), 2000);
   }
 
@@ -56,7 +56,7 @@
 
   // animated empty states: a sonar that "searches" while the desk waits for input
   function sonar() {
-    const col = T === "night" ? ["#8b7bff", "#5fd6ff", "#e8b44a"] : ["#ff5a36", "#2aa198", "#ffb347"];
+    const col = T === "night" ? ["#8b7bff", "#5fd6ff", "#e8b44a"] : T === "paper" ? ["#2f5d8c", "#6b9bc3", "#b87333"] : ["#ff5a36", "#2aa198", "#ffb347"];
     const svg = () => { const pts = [[120, 140], [270, 110], [300, 250], [150, 280], [210, 190], [90, 220]];
       return `<svg class="fx2-sonar" viewBox="0 0 400 400" aria-hidden="true"><defs><radialGradient id="sg${T}"><stop offset="0" stop-color="${col[0]}" stop-opacity=".55"/><stop offset="1" stop-color="${col[0]}" stop-opacity="0"/></radialGradient><linearGradient id="sw${T}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${col[1]}" stop-opacity="0"/><stop offset="1" stop-color="${col[1]}" stop-opacity=".55"/></linearGradient></defs>
         ${[60, 110, 160].map((r) => `<circle cx="200" cy="200" r="${r}" fill="none" stroke="${col[0]}" stroke-opacity=".22" stroke-dasharray="2 6"/>`).join("")}

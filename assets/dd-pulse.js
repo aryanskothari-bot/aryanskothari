@@ -6,8 +6,8 @@
   const { ask, esc, safeUrl, store, toast } = App;
   const $ = (id) => document.getElementById(id);
   const box = $("pOut"); if (!box) return;
-  const TY = { "Takeover talks": "#8b7bff", "Strategic review": "#5fd6ff", "Announced bid": "#2fbf8f", "Carve-out / disposal": "#e8b44a", "Activist": "#ff7a59", "Refinancing / distress": "#ff4d6d", "IPO / listing": "#b7aaff", "Merger completed": "#7fd6a8" };
-  const col = (t) => TY[t] || "#8b7bff";
+  const TY = { "Takeover talks": "#123a63", "Strategic review": "#6b9bc3", "Announced bid": "#1f6f54", "Carve-out / disposal": "#b87333", "Activist": "#c2413b", "Refinancing / distress": "#ff4d6d", "IPO / listing": "#8fa9c6", "Merger completed": "#7fd6a8" };
+  const col = (t) => TY[t] || "#123a63";
   let ITEMS = [], filt = "", focus = null, busy = false;
   const today = new Date().toISOString().slice(0, 10);
 
