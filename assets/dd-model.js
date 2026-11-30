@@ -33,7 +33,7 @@ Return ONLY JSON: {"found":true (false if no real company),"name":"","ticker":"Y
       DD.board("mBoard", ST, 2, 2); DD.logTo("mLog", "Model build: projecting five years, discounting cash flows, sensitivities and the tornado");
       base(); first = true; render();
       DD.board("mBoard", ST, 3, 3); DD.logTo("mLog", "Tour ready: use the step bar to walk through the model, or drag any assumption");
-      DD.board("mBoard", ST, -1, 4);
+      DD.board("mBoard", ST, -1, 4); window.dispatchEvent(new CustomEvent("dd:model-done", { detail: S }));
     } catch (e) {
       DD.board("mBoard", ST, -1, 0); DD.errTo("mMsg", e.message || "Something went wrong.", e.stop ? null : run);
       if (!S.a) $("mOut").innerHTML = "";

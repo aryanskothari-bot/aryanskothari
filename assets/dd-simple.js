@@ -57,7 +57,7 @@
     const S = e.detail, c = S.c || {}, M = S.m || {}, F = S.f || {}; if (!M) return;
     const dec = c.decision || c.verdict || "", rag = /decline/i.test(dec) ? "red" : /condition/i.test(dec) ? "amber" : "green";
     const lev = M.nlev, icr = M.icr, rating = (M.rating && (M.rating.label || M.rating)) || "n/a";
-    mount("fOut", shell("Credit due diligence", `Lend to ${esc(F.name || S.co)}? <em>${esc(dec || "n/a")}</em>`, `${esc(c.headline || c.summary || "")} Shadow rating <b>${esc(String(rating))}</b>.`, rag, rag === "green" ? "Lend" : rag === "amber" ? "Lend, with conditions" : "Don't lend",
+    mount("fOut", shell("Credit due diligence", `Lend to ${esc(F.name || S.co)}? <em>${esc(dec || "n/a")}</em>`, `${esc(c.headline || c.summary || "")} Our estimated rating <b>${esc(String(rating))}</b>.`, rag, rag === "green" ? "Lend" : rag === "amber" ? "Lend, with conditions" : "Don't lend",
       [light("Debt ÷ yearly profit", lev == null ? "n/a" : lev < 0 ? "net cash" : lev.toFixed(1) + "x", lev < 3 ? "green" : lev < 5 ? "amber" : "red", "below 3x is comfortable"), light("Profit ÷ interest bill", icr == null ? "n/a" : icr.toFixed(1) + "x", icr >= 4 ? "green" : icr >= 2 ? "amber" : "red", "above 4x is comfortable"), light("Chance of default (1 year)", M.pd != null ? (M.pd * 100).toFixed(1) + "%" : "n/a", M.pd < 0.01 ? "green" : M.pd < 0.04 ? "amber" : "red")],
       `<button class="btn sm" data-sv="analyst">Add to my loan book</button><button class="btn sm" data-sv="dd" data-co="${esc(F.name || S.co)}">Full company DD</button>`));
   });

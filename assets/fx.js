@@ -154,7 +154,7 @@
     document.documentElement.classList.add("fx-on");
     if (THEME === "dd") {
       shader(document.querySelector(".dhero")); kinetic(document.getElementById("hTitle"), 0.15);
-      ticker(document.querySelector(".dhero"), ["Deal sourcing", "12-department due diligence", "Stock DD · 3,000 paths", "Credit committee", "Live DCF model", "Shadow rating", "Recovery waterfall", "Quality of earnings", "LBO returns"]);
+      ticker(document.querySelector(".dhero"), ["Who would buy it?", "Should I buy it?", "Will the shares go up?", "Can it repay a loan?", "What is it worth?", "Live sources", "Green · amber · red answers"]);
       ddRiver(document.getElementById("firm"));
     } else {
       shader(document.querySelector(".hero")); kinetic(document.querySelector(".hero h1"), 0.15);

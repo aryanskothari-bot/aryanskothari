@@ -284,7 +284,7 @@ Return ONLY JSON: {"found":true (false if not a real company),"name":"","sector"
       store.set("an_lbo", LB);
       const icr = +d.interest_m ? e / +d.interest_m : 4, rat = toRat(d.rating);
       PORT = PORT.filter((x) => !x.src); PORT.unshift({ n: d.name || name, t: nd / e > 4 ? "LevFin (LBO)" : "Corporate", s: SECT.includes(d.sector) ? d.sector : "Industrials", c: d.country || "", e: amt, r: rat, lev: +Math.max(0, nd / e).toFixed(1), icr: +icr.toFixed(1), hd: Math.round((1 - Math.max(0, nd / e) / (Math.max(0, nd / e) + 1.5)) * 100), esg: clamp(Math.round(+d.esg_score || 3), 1, 5), wl: RAT.indexOf(rat) >= RAT.indexOf("B-") || icr < 2 ? 1 : 0, src: 1 }); save();
-      toast(`${d.name || name} checked and added to the loan book`);
+      toast(`${d.name || name} checked and added to the loan book`); window.dispatchEvent(new CustomEvent("dd:analyst-done", { detail: CO }));
     } catch (e) { CO = null; toast(e.message || "Search failed. Try again."); }
     clearInterval(iv); BUSY = false; draw();
   }
