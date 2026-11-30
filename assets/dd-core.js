@@ -65,7 +65,7 @@
   function errTo(el, m, retry) { $(el).innerHTML = `<div class="err" role="alert"><span>${App.esc(m)}</span>${retry ? '<button class="btn sm" data-retry>Try again</button>' : ""}</div>`; const b = $(el).querySelector("[data-retry]"); if (b) b.onclick = retry; }
   function gauge(v, label) {
     const r = 48, c = 2 * Math.PI * r, p = Math.max(0, Math.min(100, v)) / 100, id = "gg" + Math.random().toString(36).slice(2, 8);
-    return `<div class="gauge"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${r}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="10"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="url(#${id})" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c * p} ${c}"/><defs><linearGradient id="${id}"><stop offset="0" stop-color="#8b7bff"/><stop offset="1" stop-color="#e8b44a"/></linearGradient></defs></svg><b>${Math.round(v)}</b><small>${label || "SCORE"}</small></div>`;
+    return `<div class="gauge"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${r}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="10"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="url(#${id})" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c * p} ${c}"/><defs><linearGradient id="${id}"><stop offset="0" stop-color="#123a63"/><stop offset="1" stop-color="#b87333"/></linearGradient></defs></svg><b>${Math.round(v)}</b><small>${label || "SCORE"}</small></div>`;
   }
 
   /* follow-up Q&A grounded in the report + live web */

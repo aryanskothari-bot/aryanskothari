@@ -13,14 +13,14 @@ if (THREE && canvas) {
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
   camera.position.set(0, 0.6, 9);
 
-  const GOLD = 0xe8b44a, VIOLET = 0x8b7bff, CORAL = 0xff7a59, MINT = 0x2fbf8f, WHITE = 0xffffff;
+  const GOLD = 0xb87333, VIOLET = 0x123a63, CORAL = 0xc2413b, MINT = 0x1f6f54, WHITE = 0xffffff;
   const root = new THREE.Group(); scene.add(root);
 
   // stars
   const starGeo = new THREE.BufferGeometry(), SN = 900, sp = new Float32Array(SN * 3);
   for (let i = 0; i < SN; i++) { sp[i * 3] = (Math.random() - 0.5) * 40; sp[i * 3 + 1] = (Math.random() - 0.5) * 22; sp[i * 3 + 2] = -Math.random() * 18 - 2; }
   starGeo.setAttribute("position", new THREE.BufferAttribute(sp, 3));
-  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xc9c2ff, size: 0.045, transparent: true, opacity: 0.7 }));
+  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xa9c2dd, size: 0.045, transparent: true, opacity: 0.7 }));
   scene.add(stars);
 
   // core: the deal
@@ -41,7 +41,7 @@ if (THREE && canvas) {
     const pe = i % 4 === 0, m = new THREE.Mesh(new THREE.SphereGeometry(pe ? 0.13 : 0.11, 16, 16), mat(pe ? GOLD : VIOLET));
     const r = 1.9 + (i % 3) * 0.45, a = (i / 14) * Math.PI * 2, tilt = ((i * 37) % 10) / 10 - 0.5;
     const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
-    const ln = new THREE.Line(geo, lineMat(0xbdb4ff, 0.22));
+    const ln = new THREE.Line(geo, lineMat(0x9fb8d6, 0.22));
     const pulse = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), mat(WHITE, 0.9));
     net.add(m, ln, pulse); nodes.push({ m, ln, pulse, r, a, tilt, s: 0.12 + (i % 5) * 0.03, ph: Math.random() });
   }
@@ -53,7 +53,7 @@ if (THREE && canvas) {
   for (let ring = 0; ring < 3; ring++) {
     const R = 1.9 + ring * 0.75, g = new THREE.Group();
     g.rotation.x = 1.1 + ring * 0.35; g.rotation.y = ring * 0.9;
-    const tor = new THREE.Mesh(new THREE.TorusGeometry(R, 0.006, 6, 160), mat(0xcfc8ff, 0.35));
+    const tor = new THREE.Mesh(new THREE.TorusGeometry(R, 0.006, 6, 160), mat(0xb5cce3, 0.35));
     g.add(tor);
     for (let j = 0; j < 4; j++) {
       const s = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), mat(COLS[(ring + j) % 4]));
@@ -93,7 +93,7 @@ if (THREE && canvas) {
     const y = -1.2 + layers.slice(0, i).reduce((a, l) => a + l[1] + 0.12, 0) + h / 2;
     g.position.y = y; e.position.y = y; stack.add(g, e); slabs.push({ g, e, y, i });
   });
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.008, 6, 160), mat(0xcfc8ff, 0.4)); ring.rotation.x = Math.PI / 2; ring.position.y = -1.3; stack.add(ring);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.008, 6, 160), mat(0xb5cce3, 0.4)); ring.rotation.x = Math.PI / 2; ring.position.y = -1.3; stack.add(ring);
 
   // modes
   let mode = "sourcing", fanT = 0, kick = 0;

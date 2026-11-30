@@ -127,7 +127,7 @@ Return ONLY JSON: {"score":0-100,"verdict":"Proceed|Proceed with conditions|Do n
     let g = "", r2 = 0;
     steps.forEach((s, i) => {
       const x = pad + i * (bw + 10); let a, b, col;
-      if (s.t === "total") { a = 0; b = s.v; r2 = s.v; col = i ? "#1d1a4f" : "#8b7bff"; } else { a = r2; b = r2 + s.v; r2 = b; col = s.v >= 0 ? "#2fbf8f" : "#ff7a59"; }
+      if (s.t === "total") { a = 0; b = s.v; r2 = s.v; col = i ? "#0b1f3b" : "#123a63"; } else { a = r2; b = r2 + s.v; r2 = b; col = s.v >= 0 ? "#1f6f54" : "#c2413b"; }
       const top = y(Math.max(a, b)), hgt = Math.max(2, Math.abs(y(a) - y(b)));
       g += `<rect x="${x}" y="${top}" width="${bw}" height="${hgt}" rx="5" fill="${col}"><animate attributeName="height" from="0" to="${hgt}" dur=".7s" fill="freeze"/></rect>`;
       g += `<text x="${x + bw / 2}" y="${top - 6}" text-anchor="middle" font-weight="600">${s.t === "total" ? m(s.v) : (s.v > 0 ? "+" : "") + Math.round(s.v)}</text>`;
@@ -141,7 +141,7 @@ Return ONLY JSON: {"score":0-100,"verdict":"Proceed|Proceed with conditions|Do n
     const v = S.d.valuation; if (!v || !v.methods) return "";
     const ms = v.methods.filter((x) => num(x.low_m) != null && num(x.high_m) != null); if (!ms.length) return "";
     const lo = Math.min(...ms.map((x) => +x.low_m)) * 0.85, hi = Math.max(...ms.map((x) => +x.high_m)) * 1.08, X = (val) => 130 + ((val - lo) / (hi - lo || 1)) * 360;
-    const cols = ["#5b4cf0", "#8b7bff", "#e8b44a", "#ff7a59"];
+    const cols = ["#2f5d8c", "#123a63", "#b87333", "#c2413b"];
     let g = ms.map((x, i) => `<text x="0" y="${30 + i * 40}" font-weight="600">${esc(x.method)}</text><rect x="${X(+x.low_m)}" y="${16 + i * 40}" width="${Math.max(4, X(+x.high_m) - X(+x.low_m))}" height="20" rx="6" fill="${cols[i % 4]}" opacity=".9"/><text x="${X(+x.low_m) - 4}" y="${30 + i * 40}" text-anchor="end">${m(+x.low_m)}</text><text x="${X(+x.high_m) + 4}" y="${30 + i * 40}">${m(+x.high_m)}</text>`).join("");
     return `<div class="card pad"><p class="eyebrow">Valuation · Football field</p><h3 style="font-size:20px;margin:6px 0 4px">Enterprise value ranges</h3><p style="margin:0;color:var(--ink-2);font-size:13px">${esc(v.multiple || "")}${v.headline ? " · " + esc(v.headline) : ""}</p><svg class="wf" viewBox="0 0 540 ${ms.length * 40 + 20}" width="100%" role="img" aria-label="Valuation football field">${g}</svg></div>`;
   }
