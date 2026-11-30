@@ -90,12 +90,19 @@
         <input id="fTen" class="tiny" type="number" min="1" max="10" value="5" title="Tenor, years">
         <button class="btn gold" id="fRun" type="submit">Underwrite →</button>
       </form>
-      <div class="examples" data-for="analyst" hidden><span>Jump to</span>
-        <button class="chip" data-ax="port">Portfolio & KRIs</button>
-        <button class="chip" data-ax="deal">New deal review</button>
-        <button class="chip" data-ax="ctrl">Controls & QA</button>
-        <button class="chip" data-ax="out">Outsourcing KPIs</button>
-        <button class="chip" data-ax="esg">ESG</button>
+      <form class="search" id="aForm" role="search" data-for="analyst" hidden>
+        <label class="sr" for="aCo">Borrower</label>
+        <input id="aCo" autocomplete="off" placeholder="Any company, e.g. Atos, Renault, Casino, Picard" required>
+        <label class="sr" for="aAmt">Loan (€m)</label>
+        <div class="unitwrap"><input id="aAmt" type="number" min="1" value="100" class="short" aria-label="Loan amount"><span>€m</span></div>
+        <button class="btn gold" id="aRun" type="submit">Check this borrower →</button>
+      </form>
+      <div class="examples" data-for="analyst" hidden><span>Try</span>
+        <button class="chip" data-ac="Atos">Atos</button>
+        <button class="chip" data-ac="Renault Group">Renault</button>
+        <button class="chip" data-ac="Picard Surgelés">Picard</button>
+        <button class="chip" data-ac="Air France-KLM">Air France-KLM</button>
+        <button class="chip" data-ac="Schneider Electric">Schneider Electric</button>
       </div>
       <form class="search" id="mForm" role="search" data-for="model" hidden>
         <label class="sr" for="mCo">Company</label>
