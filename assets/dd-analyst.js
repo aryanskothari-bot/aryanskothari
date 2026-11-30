@@ -181,8 +181,13 @@
       ["ctrl", "🛡️", "Check the checks", "Make sure the bank's controls were really done.", Qa.pass ? "Controls work" : "Control failed", Qa.pass ? "green" : "red"],
       ["out", "🤝", "Grade the supplier", "Score the team that runs risk services for the bank.", "Monthly scorecard", "amber"],
       ["esg", "🌱", "Look at climate & ESG", "Spot borrowers exposed to climate or governance risk.", "Portfolio ESG view", "amber"]];
+    const C2 = [["docs", "📄", "Read a loan agreement", "Upload the PDF: covenants and loopholes found in minutes.", DOC ? `${DOC.cov.length} covenants · ${DOC.flags.length} flags` : "Try the sample", DOC && DOC.flags.some((f) => f.severity === "high") ? "red" : "amber"],
+      ["memo", "📝", "Write the credit memo", "A committee memo from live sources, every fact cited.", MEMO ? esc(MEMO.recommendation || "Ready") : "One click", "amber"],
+      ["watch", "🚨", "Early-warning scan", "News and rating actions on every borrower at once.", WATCH ? `${WATCH.items.length} borrowers scanned` : "Scan now", "amber"],
+      ["ifrs", "🏛️", "Provisions & capital", "IFRS 9 expected loss and Basel capital for the book.", em(ecl(PORT).reduce((a, x) => a + x.ecl, 0)) + " provision", "amber"],
+      ["stress", "🌪️", "Stress test", "What a severe downturn does to the whole book.", "Try 2008-style", "amber"]];
     return `<div class="an-hero"><h3>One question behind every loan: <em>will we get our money back?</em></h3><p>Five tools to answer it for your whole loan book. Start with the demo data, or load your own loans in the Loan book tab.</p></div>
-      <div class="an-cards">${C.map((c, i) => `<button class="an-card ${c[5]}" data-at="${c[0]}" style="animation-delay:${i * 0.07}s"><span class="ic">${c[1]}</span><b>${c[2]}</b><p>${c[3]}</p><em>${c[4]}</em><i>Open →</i></button>`).join("")}</div>
+      <div class="an-cards">${C.map((c, i) => `<button class="an-card ${c[5]}" data-at="${c[0]}" style="animation-delay:${i * 0.07}s"><span class="ic">${c[1]}</span><b>${c[2]}</b><p>${c[3]}</p><em>${c[4]}</em><i>Open →</i></button>`).join("")}</div><p class="an-sub">AI tools</p><div class="an-cards">${C2.map((c, i) => `<button class="an-card ${c[5]}" data-at="${c[0]}" style="animation-delay:${0.3 + i * 0.07}s"><span class="ic">${c[1]}</span><b>${c[2]}</b><p>${c[3]}</p><em>${c[4]}</em><i>Open →</i></button>`).join("")}</div>
       <div class="an-flow">${["New loan request", "Credit check (cash flow)", "Approved & added to the book", "Monthly KRIs to the risk committee", "Controls checked (QA)"].map((t, i) => `<div style="animation-delay:${0.4 + i * 0.12}s"><span>${i + 1}</span>${t}</div>`).join('<i class="arr">→</i>')}</div>`;
   }
 
@@ -285,8 +290,167 @@ Return ONLY JSON: {"found":true (false if not a real company),"name":"","sector"
   }
   const aForm = $("aForm"); if (aForm) aForm.onsubmit = (e) => { e.preventDefault(); const n = $("aCo").value.trim(); if (n) check(n, Math.max(1, +$("aAmt").value || 100)); };
   document.querySelectorAll("[data-ac]").forEach((b) => (b.onclick = () => { $("aCo").value = b.dataset.ac; check(b.dataset.ac, Math.max(1, +$("aAmt").value || 100)); }));
+
+  /* =====================================================================
+     AI LAYER: loan agreement reader (covenants + loopholes), cited credit memo,
+     early-warning monitor, IFRS 9 expected loss + Basel capital, stress test
+     ===================================================================== */
+  let pdfjsA = null;
+  async function pdfText(file) {
+    if (!pdfjsA) { pdfjsA = await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/pdf.min.mjs"); pdfjsA.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/pdf.worker.min.mjs"; }
+    const doc = await pdfjsA.getDocument({ data: await file.arrayBuffer() }).promise, pages = [];
+    for (let i = 1; i <= Math.min(doc.numPages, 400); i++) { const c = await (await doc.getPage(i)).getTextContent(); pages.push({ p: i, t: c.items.map((x) => x.str).join(" ") }); }
+    return pages;
+  }
+  // relevance engine: chunk the agreement, score each chunk for covenant / loophole language, keep the best within the prompt budget
+  const KW = [[/financial covenant|leverage ratio|net leverage|total net leverage|senior secured net leverage|interest cover|fixed charge|liquidity covenant|test date|testing date|step[- ]?down|equity cure|cure right/gi, 5], [/consolidated ebitda|add[- ]?backs?|pro forma|run[- ]rate|synerg|cost savings/gi, 4], [/incremental|ratio debt|free[- ]and[- ]clear|freebie|mfn|most favou?red|sunset/gi, 5], [/unrestricted subsidiar|designation|investment|restricted payment|builder basket|available amount|general basket|permitted lien|permitted indebtedness/gi, 4], [/release of (guarantee|collateral|lien)|asset sale|sweep|excess cash flow|intellectual property|material ip|j\.?\s?crew|serta|chewy|subordinat|priming|open market purchase|pro rata sharing/gi, 5], [/event of default|cross[- ]default|change of control|compliance certificate|deliver|within \d+ days/gi, 2]];
+  function relevant(pages, budget = 13500) {
+    const ch = []; pages.forEach(({ p, t }) => { const parts = t.replace(/\s+/g, " ").match(/.{1,700}(\s|$)/g) || []; parts.forEach((x) => { let s = 0; KW.forEach(([re, w]) => { const m = x.match(re); if (m) s += m.length * w; }); if (s) ch.push({ p, x: x.trim(), s }); }); });
+    ch.sort((a, b) => b.s - a.s); const keep = []; let n = 0; for (const c of ch) { if (n + c.x.length + 10 > budget) continue; keep.push(c); n += c.x.length + 10; }
+    keep.sort((a, b) => a.p - b.p); return { text: keep.map((c) => `[p.${c.p}] ${c.x}`).join("\n"), chunks: keep.length, total: ch.length };
+  }
+  const DEMO_AGREEMENT = [
+    { p: 4, t: "Facilities Agreement dated 15 March 2025 between Northwind Packaging Holdings S.A.S. as Borrower and the Lenders. Facility B: EUR 450,000,000 term loan maturing 2032. Revolving Facility: EUR 80,000,000." },
+    { p: 61, t: "Consolidated EBITDA means operating profit before interest, tax, depreciation and amortisation, adjusted to add back (i) any extraordinary, unusual or non-recurring items, (ii) the amount of cost savings, operating expense reductions and synergies projected by the Borrower in good faith to be realised within 24 months of any action, without any cap, and (iii) restructuring charges." },
+    { p: 88, t: "Financial Covenant. The Borrower shall ensure that Senior Secured Net Leverage in respect of any Relevant Period shall not exceed: 7.25:1 for each Relevant Period ending on or before 31 December 2025; 6.75:1 thereafter until 31 December 2026; and 6.25:1 thereafter. The financial covenant is tested quarterly on a last twelve months basis and only applies to the Revolving Facility when drawings exceed 40% of commitments. Equity Cure: the Sponsor may cure any breach by contributing equity, which shall be deemed to increase Consolidated EBITDA, no more than 4 times over the life of the facilities and not in consecutive quarters." },
+    { p: 92, t: "Interest Cover. The ratio of Consolidated EBITDA to Net Finance Charges shall not be less than 2.00:1 for any Relevant Period, tested semi-annually on 30 June and 31 December." },
+    { p: 104, t: "Incremental Facilities. The Borrower may incur incremental facilities in an aggregate amount not exceeding the greater of EUR 150,000,000 and 100% of Consolidated EBITDA (the free and clear amount) plus an unlimited amount provided that Senior Secured Net Leverage does not exceed 6.75:1 on a pro forma basis. MFN protection of 50 basis points applies for 6 months after the Closing Date, excluding any incremental facility incurred to fund a Permitted Acquisition or with a maturity later than 2033." },
+    { p: 131, t: "Unrestricted Subsidiaries. The Borrower may designate any Subsidiary as an Unrestricted Subsidiary, and may make Investments in Unrestricted Subsidiaries under the general investment basket of the greater of EUR 60,000,000 and 40% of Consolidated EBITDA, together with the Available Amount. Nothing restricts the transfer of material intellectual property to an Unrestricted Subsidiary." },
+    { p: 147, t: "Release of Guarantees. Any Guarantor shall be automatically released from its guarantee upon ceasing to be a wholly owned Subsidiary, including as a result of a disposal of a minority interest to an Affiliate." },
+    { p: 176, t: "Amendments. Any amendment may be made with the consent of the Majority Lenders, save that changes to pro rata sharing and the order of the payment waterfall require the consent of all affected Lenders; open market purchases may be made on a non pro rata basis by way of a Dutch auction or otherwise." },
+    { p: 182, t: "Information undertakings. The Borrower shall deliver a Compliance Certificate within 45 days of each quarter end and annual audited financial statements within 120 days of each financial year end." },
+  ];
+  let DOC = store.get("an_doc", null), DOCBUSY = false;
+  async function readDoc(pages, name) {
+    DOCBUSY = true; redraw();
+    try {
+      const R = relevant(pages), head = `Loan agreement: ${name}. ${pages.length} pages; ${R.chunks} most relevant passages below, each tagged with its page.\n`;
+      const [c, l] = await Promise.all([
+        ask(`You are a leveraged-finance lawyer. Extract every covenant from these passages of a credit agreement. Quote at most 20 words per item. ONLY use the text given.\n${head}${R.text}\nReturn ONLY JSON: {"borrower":"","facility":"","covenants":[{"name":"","kind":"financial|reporting|negative","metric":"net leverage|secured leverage|interest cover|fixed charge|liquidity|capex|other","threshold":n (the current level, e.g. 7.25),"direction":"max|min","unit":"x|EUR m|days|%","tested":"how often and on what basis","steps":"step-downs in plain words or ''","springing":"when it applies, e.g. only if RCF >40% drawn, or ''","cure":"equity cure terms or ''","next":"next test date or ''","page":n,"quote":""}]}`),
+        ask(`You are a distressed-debt investor reviewing a credit agreement for loopholes that let a borrower or sponsor move value away from lenders. Look for: trap-door / unrestricted subsidiary transfers (J.Crew), non-pro-rata uptiers (Serta), automatic guarantee release when a subsidiary stops being wholly owned (Chewy/PetSmart), uncapped EBITDA add-backs, large free-and-clear or ratio incremental debt, weak MFN (short sunset, carve-outs), builder baskets, weak asset-sale sweeps, equity cures inflating EBITDA, cov-lite or springing covenants. ONLY use the text given; quote at most 20 words.\n${head}${R.text}\nReturn ONLY JSON: {"score":0-100 (100 = tight lender protection),"flags":[{"type":"short name","severity":"high|medium|low","what":"plain English, max 25 words","why":"what lenders could lose, max 18 words","fix":"suggested change, max 16 words","page":n,"quote":""}]}`),
+      ]);
+      DOC = { name, pages: pages.length, used: R.chunks, total: R.total, cov: c.data.covenants || [], borrower: c.data.borrower || "", facility: c.data.facility || "", flags: (l.data.flags || []).sort((a, b) => ["high", "medium", "low"].indexOf(a.severity) - ["high", "medium", "low"].indexOf(b.severity)), score: +l.data.score || 0, cur: {} };
+      store.set("an_doc", DOC); toast(`${DOC.cov.length} covenants and ${DOC.flags.length} loophole flags found`);
+    } catch (e) { toast(e.message || "Could not read the agreement"); }
+    DOCBUSY = false; redraw();
+  }
+  function curFor(c) { // current value for the covenant metric: user override, else the checked company
+    if (DOC.cur[c.name] != null) return +DOC.cur[c.name];
+    if (!CO) return null; const e = +CO.ebitda_m, nd = +CO.net_debt_m, i = +CO.interest_m;
+    if (/leverage/.test(c.metric)) return e ? nd / e : null; if (/interest|fixed/.test(c.metric)) return i ? e / i : null; return null;
+  }
+  function sDocs() {
+    const top = ex("Upload a loan agreement (PDF). The agents find every <b>covenant</b> (the rules the borrower must respect) and every <b>loophole</b> that could let the borrower move assets or pile on new debt.", "Covenants: each bar shows how much room the borrower has before breaking the rule. Loopholes: red = could cost lenders real money, with the page to check and a suggested fix.", "Weeks of legal reading become a two-minute screen, with page references so a lawyer can verify each point.")
+      + `<div class="an-up"><div><b>📄 ${DOC ? esc(DOC.name) : "No agreement loaded yet"}</b><span>${DOC ? `${DOC.pages} pages read · ${DOC.used} key passages analysed of ${DOC.total} candidates` : "Your file stays in the browser; only the relevant passages are sent for analysis."}</span></div><button class="btn sm primary" data-act="docup">⬆ Upload agreement (PDF)</button><button class="btn sm" data-act="docdemo">Try a sample agreement</button></div>`;
+    if (DOCBUSY) return top + `<div class="an-co busy"><div class="an-scan"><i></i><i></i><i></i></div><div><b>Reading the agreement…</b><span>Two agents in parallel: one extracts covenants, one hunts for loopholes.</span></div></div>`;
+    if (!DOC) return top;
+    const S = DOC.score, srag = S >= 70 ? "green" : S >= 45 ? "amber" : "red", hi = DOC.flags.filter((f) => f.severity === "high").length;
+    const covs = DOC.cov.map((c, i) => { const cur = curFor(c), th = +c.threshold, fin = c.kind === "financial" && th > 0, h = fin && cur != null ? (c.direction === "min" ? 1 - th / cur : 1 - cur / th) : null, rag = h == null ? "amber" : h >= 0.25 ? "green" : h >= 0.1 ? "amber" : "red";
+      return `<div class="an-cov ${fin ? rag : "info"}"><div class="an-cov-h"><b>${esc(c.name)}</b><span class="tag">${esc(c.kind)}</span><em>p.${esc(c.page || "?")}</em></div>
+        ${fin ? `<div class="an-cov-m"><span>Rule: ${c.direction === "min" ? "at least" : "at most"} <b>${th}${esc(c.unit || "x")}</b></span><label>Today <input type="number" step="0.1" data-cur="${esc(c.name)}" value="${cur != null ? (+cur).toFixed(2) : ""}" placeholder="enter"></label><span>${h == null ? "Enter today's value" : h < 0 ? "<b style='color:#c2413b'>Breached</b>" : `Room: <b>${pc(h)}</b>`}</span></div><div class="an-g"><i style="width:${h == null ? 0 : clamp(h / 0.5, 0, 1) * 100}%;background:${ragC[rag]}"></i></div>` : ""}
+        <p>${esc([c.tested, c.steps && "Steps: " + c.steps, c.springing && "Applies: " + c.springing, c.cure && "Cure: " + c.cure, c.next && "Next test: " + c.next].filter(Boolean).join(" · "))}</p>${c.quote ? `<q>${esc(c.quote)}</q>` : ""}</div>`; }).join("");
+    const flags = DOC.flags.map((f) => `<div class="an-flag ${f.severity}"><div class="an-cov-h"><b>${esc(f.type)}</b><span class="tag ${f.severity === "high" ? "red" : f.severity === "medium" ? "amber" : "green"}">${esc(f.severity)}</span><em>p.${esc(f.page || "?")}</em></div><p>${esc(f.what)}</p><p class="why">⚠️ ${esc(f.why)}</p><p class="fix">🛠 ${esc(f.fix)}</p>${f.quote ? `<q>${esc(f.quote)}</q>` : ""}</div>`).join("");
+    return top + `<div class="an-dials"><div>${ring(S / 100, ragC[srag], S + "", 140)}<b>Lender protection</b><span>${S >= 70 ? "Tight documents" : S >= 45 ? "Average, some gaps" : "Loose: borrower-friendly"}</span></div><div>${ring(Math.min(1, DOC.cov.length / 8), "#2f5d8c", DOC.cov.length + "", 140)}<b>Covenants found</b><span>${DOC.cov.filter((c) => c.kind === "financial").length} financial tests</span></div><div>${ring(Math.min(1, hi / 4), hi ? "#c2413b" : "#1f6f54", hi + "", 140)}<b>Serious loopholes</b><span>${DOC.flags.length} flags in total</span></div></div>
+      <h4 class="an-h">Covenant tracker ${CO ? `<small>· today's values from ${esc(CO.name)}, edit if needed</small>` : "<small>· enter today's values, or check a company first to fill them</small>"}</h4><div class="an-covs">${covs || "<p class='labx'>No covenants found in the relevant passages.</p>"}</div>
+      <h4 class="an-h">Loophole & weak-spot detector</h4><div class="an-covs">${flags || "<p class='labx'>No loopholes flagged.</p>"}</div>
+      <p class="note">Quotes are short extracts for verification; always confirm with counsel against the full document.</p>`;
+  }
+
+  /* ---------- cited credit memo ---------- */
+  let MEMO = store.get("an_memo", null), MEMOBUSY = false;
+  async function writeMemo() {
+    const name = CO ? CO.name : (($("anMemoCo") || {}).value || "").trim(); if (!name) return toast("Check a company first, or type one");
+    MEMOBUSY = true; redraw();
+    try {
+      const facts = CO ? `Figures already gathered (millions ${CO.currency || "EUR"}): revenue ${CO.revenue_m}, EBITDA ${CO.ebitda_m}, net debt ${CO.net_debt_m}, interest ${CO.interest_m}, rating ${CO.rating}. Loan requested: €${CO.amt}m.` : "";
+      const docs = DOC ? `Covenants from the uploaded agreement: ${DOC.cov.slice(0, 6).map((c) => `${c.name} ${c.direction === "min" ? "≥" : "≤"} ${c.threshold}${c.unit || "x"}`).join("; ")}. Loophole flags: ${DOC.flags.slice(0, 4).map((f) => f.type + " (" + f.severity + ")").join("; ")}.` : "";
+      const r = await ask(`Write a credit committee memo on ${name} for a European lender. Use the numbered web results; after every factual sentence put its source as [n] using the result number. Never cite a number you did not use; if something is not in the results, say so. ${facts} ${docs}
+Return ONLY JSON: {"recommendation":"Approve|Approve with conditions|Decline","one_line":"max 25 words","sections":[{"h":"Business","p":"3-4 sentences with [n]"},{"h":"Financial profile","p":""},{"h":"Debt and covenants","p":""},{"h":"Key risks and mitigants","p":""},{"h":"ESG","p":""},{"h":"Recommendation and conditions","p":""}]}`, `${name} results debt rating outlook refinancing ${new Date().getFullYear()}`);
+      MEMO = { name, ...r.data, sources: r.sources || [], at: new Date().toISOString().slice(0, 10) }; store.set("an_memo", MEMO);
+    } catch (e) { toast(e.message || "Could not write the memo"); }
+    MEMOBUSY = false; redraw();
+  }
+  function cite(t) { return esc(t).replace(/\[(\d+)\]/g, (m, n) => { const s = MEMO.sources[+n - 1]; return s && safeUrl(s.url) ? `<a class="an-cite" href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener noreferrer" title="${esc(s.title)}">${n}</a>` : `<sup>${n}</sup>`; }); }
+  function sMemo() {
+    const top = ex("A credit committee memo written from live sources, with a <b>clickable source number</b> after every fact.", "Read the recommendation first, then each section. Click any small number to open the page it came from.", "A first draft in a minute that a credit officer can check line by line, instead of a day of copy-pasting.")
+      + `<div class="an-up"><div><b>📝 ${CO ? "Memo on " + esc(CO.name) : "Which company?"}</b><span>${CO ? "Uses the figures already checked" + (DOC ? " and the uploaded agreement" : "") + "." : "Check a company at the top, or type one here."}</span></div>${CO ? "" : `<input id="anMemoCo" placeholder="Company name">`}<button class="btn sm primary" data-act="memo">${MEMO ? "Rewrite memo" : "Write the memo"}</button>${MEMO ? `<button class="btn sm" data-act="memocopy">Copy</button>` : ""}</div>`;
+    if (MEMOBUSY) return top + `<div class="an-co busy"><div class="an-scan"><i></i><i></i><i></i></div><div><b>Writing the memo…</b><span>Reading filings, rating news and results, then citing each fact.</span></div></div>`;
+    if (!MEMO) return top;
+    const rag = /decline/i.test(MEMO.recommendation) ? "red" : /condition/i.test(MEMO.recommendation) ? "amber" : "green";
+    return top + `<article class="an-memo" id="anMemo"><header><small>Credit committee memo · ${esc(MEMO.name)} · ${esc(MEMO.at)}</small><h3>${esc(MEMO.recommendation || "")}</h3><p>${esc(MEMO.one_line || "")}</p><span class="an-badge ${rag === "green" ? "pos" : rag === "red" ? "neg" : ""}"><b>${rag === "green" ? "✅" : rag === "red" ? "⛔" : "⚠️"} ${esc(MEMO.recommendation || "")}</b></span></header>${(MEMO.sections || []).map((s) => `<section><h4>${esc(s.h)}</h4><p>${cite(s.p || "")}</p></section>`).join("")}<footer><b>Sources</b><ol>${MEMO.sources.map((s) => `<li><a href="${esc(safeUrl(s.url) || "#")}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a></li>`).join("")}</ol></footer></article>`;
+  }
+
+  /* ---------- early-warning monitor ---------- */
+  let WATCH = store.get("an_watch", null), WBUSY = false;
+  const SIG = { downgrade: ["Rating downgrade", "red"], "negative outlook": ["Negative outlook", "amber"], "profit warning": ["Profit warning", "red"], refinancing: ["Refinancing need", "amber"], "covenant waiver": ["Covenant waiver", "red"], litigation: ["Litigation", "amber"], "management change": ["Management change", "amber"], restructuring: ["Restructuring", "red"], upgrade: ["Upgrade", "green"], positive: ["Positive news", "green"], none: ["No signal", "green"] };
+  async function scan() {
+    const real = PORT.filter((x) => !/^Borrower [A-Z]\b/.test(x.n)); if (!real.length) return toast("Add real companies first: check one at the top or upload your loan book");
+    WBUSY = true; redraw();
+    try {
+      const groups = []; for (let i = 0; i < real.length; i += 5) groups.push(real.slice(i, i + 5));
+      const out = await Promise.all(groups.map((g) => ask(`You monitor a loan book. For each company, find the most important credit signal in news from the last 90 days in the web results: rating downgrade, negative outlook, profit warning, refinancing need, covenant waiver, litigation, management change, restructuring, upgrade, positive, or none. Today is ${new Date().toISOString().slice(0, 10)}. Never invent; if nothing is found use "none".
+Companies: ${g.map((x) => x.n).join("; ")}.
+Return ONLY JSON: {"items":[{"name":"exactly as given","signal":"one of the list","severity":"high|medium|low","headline":"max 14 words","date":"YYYY-MM or ''","src":n (result number or 0)}]}`, `${g.map((x) => x.n.split("·")[0].trim()).join(" OR ")} downgrade outlook profit warning refinancing news`).then((r) => (r.data.items || []).map((it) => ({ ...it, url: (r.sources[(+it.src || 0) - 1] || {}).url || "" })))));
+      WATCH = { at: new Date().toISOString().slice(0, 16).replace("T", " "), items: out.flat() }; store.set("an_watch", WATCH);
+      let n = 0; WATCH.items.forEach((it) => { const s = SIG[String(it.signal).toLowerCase()] || SIG.none; const L = PORT.find((x) => x.n === it.name); if (L && s[1] === "red" && !+L.wl) { L.wl = 1; n++; } }); save();
+      toast(n ? `${n} borrower${n > 1 ? "s" : ""} moved to the watchlist` : "Scan complete");
+    } catch (e) { toast(e.message || "Scan failed"); }
+    WBUSY = false; redraw();
+  }
+  function sWatch() {
+    const real = PORT.filter((x) => !/^Borrower [A-Z]\b/.test(x.n));
+    const top = ex("The agents read the news and rating actions on <b>every borrower in your loan book</b> at once, and flag early warning signs.", "Red = act now (downgrade, profit warning, waiver). Amber = watch. Green = nothing worrying. Red names go on the watchlist automatically.", "Problems are spotted weeks before they show up in quarterly numbers.")
+      + `<div class="an-up"><div><b>🚨 ${real.length} real borrower${real.length === 1 ? "" : "s"} to scan</b><span>${WATCH ? "Last scan: " + esc(WATCH.at) : "Demo names are skipped; check companies or upload your loan book."}</span></div><button class="btn sm primary" data-act="scan">${WATCH ? "Scan again" : "Scan the loan book"}</button></div>`;
+    if (WBUSY) return top + `<div class="an-co busy"><div class="an-scan"><i></i><i></i><i></i></div><div><b>Scanning news and rating actions…</b><span>Groups of borrowers checked in parallel.</span></div></div>`;
+    if (!WATCH) return top;
+    const it = WATCH.items.map((x) => ({ ...x, s: SIG[String(x.signal).toLowerCase()] || SIG.none })).sort((a, b) => ["red", "amber", "green"].indexOf(a.s[1]) - ["red", "amber", "green"].indexOf(b.s[1]));
+    const cnt = (c) => it.filter((x) => x.s[1] === c).length;
+    return top + `<div class="an-dials"><div>${ring(cnt("red") / Math.max(1, it.length), "#c2413b", cnt("red") + "", 130)}<b>Act now</b></div><div>${ring(cnt("amber") / Math.max(1, it.length), "#d49a2a", cnt("amber") + "", 130)}<b>Watch</b></div><div>${ring(cnt("green") / Math.max(1, it.length), "#1f6f54", cnt("green") + "", 130)}<b>All quiet</b></div></div>
+      <div class="an-watch">${it.map((x, i) => `<div class="${x.s[1]}" style="animation-delay:${i * 0.04}s"><i></i><b>${esc(x.name)}</b><span class="tag ${x.s[1]}">${x.s[0]}</span><p>${esc(x.headline || "")}</p><em>${esc(x.date || "")}</em>${safeUrl(x.url) ? `<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener noreferrer">source ↗</a>` : ""}</div>`).join("")}</div>`;
+  }
+
+  /* ---------- IFRS 9 expected loss + Basel capital ---------- */
+  let MX = { up: 20, base: 55, down: 25, dm: 2.2, um: 0.7, yrs: 4, ...store.get("an_mx", {}) };
+  const LGD = (t) => (t === "Asset-backed" ? 0.25 : /LevFin|Acquisition/.test(t) ? 0.4 : 0.45);
+  const RW = (r) => (r.startsWith("BBB") ? 0.75 : r.startsWith("CCC") ? 1.5 : 1.0);
+  function stageOf(x) { const icr = +x.icr; if ((x.r.startsWith("CCC") && icr > 0 && icr < 1.2) || (x._breach && icr > 0 && icr < 1 && x.r.startsWith("CCC")) || (+x.wl && icr > 0 && icr < 1)) return 3; if (+x.wl || RAT.indexOf(x.r) >= RAT.indexOf("B-") || +x.hd < 15) return 2; return 1; }
+  function ecl(P, m = MX, shock) {
+    const w = m.up + m.base + m.down || 1, mult = shock ? 1 : (m.up * m.um + m.base + m.down * m.dm) / w; // in a stress test the shock is the scenario
+    return P.map((x) => { const st = shock ? shock(x) : x, stage = stageOf(st), esgAdj = 1 + 0.1 * (3 - (+st.esg || 3)), pd1 = Math.min(0.99, (PD[st.r] || 0.05) * mult * esgAdj), life = 1 - Math.pow(1 - pd1, m.yrs * 0.6) /* default rates fade for survivors: flatter term structure */, pd = stage === 3 ? 1 : stage === 2 ? life : pd1, lgd = LGD(st.t) * (shock && st._rh ? 1 + st._rh : 1), e = +st.e;
+      return { x: st, stage, pd, lgd: Math.min(0.95, lgd), ead: e, ecl: e * pd * Math.min(0.95, lgd), rwa: e * RW(st.r) }; });
+  }
+  function sIfrs() {
+    const R = ecl(PORT), T = R.reduce((a, b) => a + b.ead, 0) || 1, E = R.reduce((a, b) => a + b.ecl, 0), rwa = R.reduce((a, b) => a + b.rwa, 0);
+    const byS = [1, 2, 3].map((s) => ({ s, e: R.filter((r) => r.stage === s).reduce((a, b) => a + b.ead, 0), l: R.filter((r) => r.stage === s).reduce((a, b) => a + b.ecl, 0) }));
+    const sc = sl("mx_down", "Weight on the downturn scenario", 0, 80, 5, MX.down, (z) => z + "%") + sl("mx_up", "Weight on the upswing scenario", 0, 60, 5, MX.up, (z) => z + "%") + sl("mx_dm", "How bad is the downturn (× normal defaults)", 1, 4, 0.1, MX.dm, (z) => (+z).toFixed(1) + "x") + sl("mx_yrs", "Average years left on the loans", 1, 8, 1, MX.yrs, (z) => z + " yrs");
+    return ex("Accounting rules (<b>IFRS 9</b> in Europe, CECL in the US) make lenders set money aside today for losses they <b>expect</b> in future, using good, base and bad economic scenarios. Bank rules (<b>Basel</b>) set how much capital must back each loan.", "Stage 1 = performing (1 year of expected loss). Stage 2 = risk has risen (lifetime loss). Stage 3 = in trouble. Move the scenario weights and the provision updates.", "Shows the provision and capital a loan book needs, the numbers the finance team and the regulator will ask for.")
+      + `<div class="labgrid"><div class="labin">${sc}<p class="note" style="margin-top:8px">ESG is built in: each point of ESG score below 3 raises the default chance by 10%, as European supervisors expect ESG to be treated as a credit risk.</p></div><div>
+        ${kp([["Provision to set aside (ECL)", em(E), pc(E / T, 2) + " of the book"], ["Loans in Stage 2–3", pc((byS[1].e + byS[2].e) / T), em(byS[1].e + byS[2].e)], ["Risk-weighted assets", em(rwa), "standardised approach"], ["Capital needed", em(rwa * 0.105), "10.5% of RWA (8% + 2.5% buffer)"]])}
+        <div class="an-stages">${byS.map((b) => `<div class="s${b.s}"><i style="height:${clamp((b.e / T) * 100, 3, 100)}%"></i><b>Stage ${b.s}</b><span>${em(b.e)} lent</span><em>${em(b.l)} set aside</em></div>`).join("")}</div>
+        <p class="note">For banks using their own models, Basel's output floor means capital can't fall below 72.5% of this standardised figure.</p></div></div>
+        ${more("Show loan by loan", `<div class="tbl an-tbl"><table><thead><tr><th>Borrower</th><th>Stage</th><th>Default chance</th><th>Loss if default</th><th>Lent</th><th>Provision</th><th>Risk weight</th></tr></thead><tbody>${R.map((r) => `<tr><td>${esc(r.x.n)}</td><td>${r.stage}</td><td>${pc(r.pd, 1)}</td><td>${pc(r.lgd)}</td><td>${em(r.ead)}</td><td>${em(r.ecl)}</td><td>${pc(RW(r.x.r))}</td></tr>`).join("")}</tbody></table></div>`)}`;
+  }
+
+  /* ---------- stress test ---------- */
+  let ST = { eb: 25, rate: 200, rh: 20, ...store.get("an_st", {}) };
+  function stressed(x) {
+    const sh = ST.eb / 100, lev = +x.lev > 0 ? +x.lev / (1 - sh) : 0, icr = +x.icr > 0 ? (+x.icr * (1 - sh)) / (1 + ST.rate / 100 / 6) : 0;
+    const notches = (+x.lev > 0 ? Math.round(lev - +x.lev) : Math.round(sh * 4)) + (icr && icr < 1.5 ? 1 : 0) + (ST.rate >= 300 ? 1 : 0), r = RAT[Math.min(RAT.length - 1, RAT.indexOf(x.r) + clamp(notches, 0, 3))];
+    const covLev = +x.lev > 0 ? +x.lev / Math.max(0.01, 1 - +x.hd / 100) : 0, breach = +x.lev > 0 && lev > covLev;
+    return { ...x, r, lev, icr, wl: breach || +x.wl ? 1 : 0, hd: breach ? 0 : x.hd, _rh: ST.rh / 100, _breach: breach, _n: clamp(notches, 0, 3) };
+  }
+  function sStress() {
+    const B = ecl(PORT), S = ecl(PORT, MX, stressed), eB = B.reduce((a, b) => a + b.ecl, 0), eS = S.reduce((a, b) => a + b.ecl, 0), br = S.filter((r) => r.x._breach), T = PORT.reduce((a, b) => a + +b.e, 0) || 1;
+    const capB = B.reduce((a, b) => a + b.rwa, 0) * 0.105, capS = S.reduce((a, b) => a + b.rwa, 0) * 0.105;
+    return ex("A stress test asks: <b>what happens to the whole loan book in an extreme but plausible downturn?</b> Regulators require it, and funds use it to show investors they can survive a shock.", "Push the three sliders. Each borrower's profit, interest bill and rating are re-computed; bars compare normal times with the stress.", `In this scenario ${br.length} borrower${br.length === 1 ? "" : "s"} would break a loan rule and provisions would rise ${eB ? pc(eS / eB - 1) : "n/a"}.`)
+      + `<div class="labgrid"><div class="labin">${sl("st_eb", "Fall in borrowers' profits", 0, 60, 5, ST.eb, (z) => "−" + z + "%")}${sl("st_rate", "Rise in interest rates", 0, 600, 25, ST.rate, (z) => "+" + (z / 100).toFixed(2) + "%")}${sl("st_rh", "Lower recoveries if a borrower fails", 0, 50, 5, ST.rh, (z) => "−" + z + "%")}<div class="scenb" style="margin-top:8px"><button data-act="stmild">Mild</button><button data-act="stsev">Severe</button><button data-act="st08">2008-style</button></div></div><div>
+        <div class="an-vs">${[["Provisions (ECL)", eB, eS], ["Capital needed", capB, capS]].map(([l, a, b]) => `<div><span>${l}</span><div class="an-pair"><i style="width:${(a / Math.max(a, b, 1)) * 100}%;background:#2f5d8c"></i><i style="width:${(b / Math.max(a, b, 1)) * 100}%;background:#c2413b"></i></div><b>${em(a)} → ${em(b)}</b></div>`).join("")}</div>
+        <div class="legend2"><span><i style="background:#2f5d8c"></i>Normal</span><span><i style="background:#c2413b"></i>Stressed</span></div>
+        ${kp([["Borrowers breaking a loan rule", br.length + " of " + PORT.length, em(br.reduce((a, b) => a + b.ead, 0)) + " of loans", br.length ? "neg" : "pos"], ["Average rating drop", (S.reduce((a, b) => a + b.x._n, 0) / Math.max(1, S.length)).toFixed(1) + " notches"], ["Loss as % of book", pc(eS / T, 2), "stressed provisions"]])}
+        <div class="an-mig">${S.map((r, i) => `<div class="${r.x._breach ? "br" : ""}"><span>${esc(r.x.n.split("·")[0])}</span><b>${esc(PORT[i].r)} → ${esc(r.x.r)}</b>${r.x._breach ? "<em>breach</em>" : ""}</div>`).join("")}</div></div></div>`;
+  }
   /* ---------- shell ---------- */
-  const TABS = [["home", "🏠", "Start here", home], ["port", "📊", "Loan book", sPort], ["deal", "🧮", "New loan", sDeal], ["ctrl", "🛡️", "Controls", sCtrl], ["out", "🤝", "Supplier grades", sOut], ["esg", "🌱", "ESG", sEsg], ["sum", "★", "Committee summary", summary]];
+  const TABS = [["home", "🏠", "Start here", home], ["port", "📊", "Loan book", sPort], ["deal", "🧮", "New loan", sDeal], ["ctrl", "🛡️", "Controls", sCtrl], ["out", "🤝", "Supplier grades", sOut], ["esg", "🌱", "ESG", sEsg], ["docs", "📄", "Loan agreement", sDocs], ["memo", "📝", "Credit memo", sMemo], ["watch", "🚨", "Early warning", sWatch], ["ifrs", "🏛️", "Losses & capital", sIfrs], ["stress", "🌪️", "Stress test", sStress], ["sum", "★", "Committee summary", summary]];
   function draw(anim = true) {
     const t = TABS.find((x) => x[0] === tab);
     root.innerHTML = banner() + `<section class="card pad lab${anim ? " anim" : ""}"><div class="labtabs" role="tablist">${TABS.map((x) => `<button role="tab" data-at="${x[0]}" class="${x[0] === tab ? "on" : ""}"><span>${x[1]}</span>${x[2]}</button>`).join("")}</div><div class="labout an-out">${t[3]()}</div></section>`;
@@ -308,6 +472,12 @@ Return ONLY JSON: {"found":true (false if not a real company),"name":"","sector"
       const L = body.filter((r) => r[0]).map((r) => ({ n: r[0], t: TYPES.find((t) => t.toLowerCase().startsWith(String(r[1] || "").toLowerCase().slice(0, 4))) || "Corporate", s: SECT.find((t) => t.toLowerCase() === String(r[2] || "").toLowerCase()) || r[2] || "Industrials", c: r[3] || "", e: num(r[4]), r: RAT.includes(String(r[5] || "").toUpperCase()) ? String(r[5]).toUpperCase() : "B", lev: num(r[6]), icr: num(r[7]), hd: num(r[8]) || 20, esg: clamp(Math.round(num(r[9]) || 3), 1, 5), wl: /^y|1|true/i.test(r[10] || "") ? 1 : 0 }));
       if (!L.length) return toast("No loans found in that file"); PORT = L; save(); redraw(); toast(`${L.length} loans loaded`); }); }; f.click(); }
     if (act === "fullcredit" && CO) { DD.show("credit", true); $("fCo").value = CO.name; $("fAmt").value = CO.amt; $("fForm").requestSubmit(); return; }
+    if (act === "docup") { const f = document.createElement("input"); f.type = "file"; f.accept = ".pdf,.txt"; f.onchange = async () => { const file = f.files[0]; if (!file) return; DOCBUSY = true; redraw(); try { const pages = /\.txt$/i.test(file.name) ? (await file.text()).split(/\f|\n{3,}/).map((t, i) => ({ p: i + 1, t })) : await pdfText(file); readDoc(pages, file.name); } catch (e) { DOCBUSY = false; redraw(); toast("Could not read that file"); } }; f.click(); return; }
+    if (act === "docdemo") { readDoc(DEMO_AGREEMENT, "Sample facilities agreement (Northwind Packaging, fictional)"); return; }
+    if (act === "memo") { writeMemo(); return; }
+    if (act === "memocopy") { copy($("anMemo").innerText, "Memo copied"); return; }
+    if (act === "scan") { scan(); return; }
+    if (act === "stmild" || act === "stsev" || act === "st08") { ST = act === "stmild" ? { eb: 10, rate: 100, rh: 10 } : act === "stsev" ? { eb: 30, rate: 300, rh: 25 } : { eb: 35, rate: 150, rh: 30 }; store.set("an_st", ST); redraw(); return; }
     if (act === "copysum") copy($("anSum").textContent, "Summary copied");
     if (act === "tocredit") { const n = ($("anCo").value || "").trim(); if (!n) return toast("Type a borrower name"); DD.show("credit", true); $("fCo").value = n; $("fForm").requestSubmit(); }
     if (act === "csv") { const K = kri(PORT); download("risk-committee-pack.csv", [["KRI", "Value", "Trigger", "Limit", "Status"], ...K.rows.map((r) => [r.l, fmtK(r, r.v), fmtK(r, r.amber), fmtK(r, r.red), r.rag.toUpperCase()]), [], ["Borrower", "Type", "Sector", "Country", "Exposure €m", "Rating", "Leverage", "ICR", "Headroom %", "ESG", "Watchlist"], ...PORT.map((x) => [x.n, x.t, x.s, x.c, x.e, x.r, x.lev, x.icr, x.hd, x.esg, +x.wl ? "Yes" : "No"])].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n"), "text/csv"); }
@@ -315,12 +485,13 @@ Return ONLY JSON: {"found":true (false if not a real company),"name":"","sector"
   root.addEventListener("change", (e) => {
     const el = e.target;
     if (el.dataset.f != null && el.dataset.i != null) { const x = PORT[+el.dataset.i], f = el.dataset.f; x[f] = el.type === "checkbox" ? (el.checked ? 1 : 0) : el.type === "number" ? +el.value : el.value; save(); redraw(); }
+    if (el.dataset.cur != null && DOC) { DOC.cur[el.dataset.cur] = el.value === "" ? null : +el.value; store.set("an_doc", DOC); redraw(); return; }
     if (el.dataset.rf) { const r = RK[+el.dataset.r]; r[el.dataset.rf] = el.dataset.rf === "c" ? el.value : +el.value; store.set("an_rcsa", RK); redraw(); }
     if (el.dataset.o != null && el.dataset.m != null) { OUT[+el.dataset.o][+el.dataset.m] = +el.value; store.set("an_out", OUT); redraw(); }
   });
   root.addEventListener("input", (e) => {
     const k = e.target.dataset.s; if (!k) return; const [g, f] = k.split("_"), v = +e.target.value;
-    if (g === "lb") { LB[f] = v; store.set("an_lbo", LB); } if (g === "ab") { AB[f] = v; store.set("an_abf", AB); } if (g === "qa") { QA[f] = v; store.set("an_qa", QA); }
+    if (g === "lb") { LB[f] = v; store.set("an_lbo", LB); } if (g === "ab") { AB[f] = v; store.set("an_abf", AB); } if (g === "qa") { QA[f] = v; store.set("an_qa", QA); } if (g === "mx") { MX[f] = v; if (f === "down" || f === "up") MX.base = Math.max(0, 100 - MX.up - MX.down); store.set("an_mx", MX); } if (g === "st") { ST[f] = v; store.set("an_st", ST); }
     // update only the results, never the slider being dragged
     const t = TABS.find((x) => x[0] === tab), tmp = document.createElement("div"); tmp.innerHTML = t[3]();
     const nE = tmp.querySelectorAll(".an-ex"), oE = root.querySelectorAll(".an-ex"); nE.forEach((x, i) => { if (oE[i]) oE[i].innerHTML = x.innerHTML; });

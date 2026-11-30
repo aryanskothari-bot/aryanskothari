@@ -47,7 +47,7 @@
   const SKIP = "SCRIPT,STYLE,TEXTAREA,INPUT,SELECT,OPTION,CODE,PRE,NOSCRIPT";
   const scope = () => document.querySelectorAll(".desk, #firm, #plans, .dhero .lead");
   function walk(root, fn) { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (!n.nodeValue.trim() || (n.parentNode && (SKIP.includes(n.parentNode.nodeName) || n.parentNode.closest(".nogl"))) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) }); const list = []; while (w.nextNode()) list.push(w.currentNode); list.forEach(fn); }
-  function plain(n) { const o = ORIG.has(n) ? ORIG.get(n) : n.nodeValue; let t = o; for (const [re, rep] of G) t = t.replace(re, rep); if (t !== o) { ORIG.set(n, o); if (n.nodeValue !== t) n.nodeValue = t; const p = n.parentNode; if (p && !p.title) p.title = "Expert term: " + o.trim().slice(0, 120); } }
+  function plain(n) { const o = ORIG.has(n) ? ORIG.get(n) : n.nodeValue; let t = o; for (const [re, rep] of G) t = t.replace(re, (m) => (/^[A-Z]/.test(m) && !/^[A-Z]{2,}/.test(m) ? rep.charAt(0).toUpperCase() + rep.slice(1) : /^[A-Z]{2,}/.test(m) && t.trim().indexOf(m) === 0 ? rep.charAt(0).toUpperCase() + rep.slice(1) : rep)); if (t !== o) { ORIG.set(n, o); if (n.nodeValue !== t) n.nodeValue = t; const p = n.parentNode; if (p && !p.title) p.title = "Expert term: " + o.trim().slice(0, 120); } }
   function expert(n) { if (ORIG.has(n)) { n.nodeValue = ORIG.get(n); ORIG.delete(n); } }
   let busy = false;
   function apply() { if (busy) return; busy = true; scope().forEach((r) => walk(r, on ? plain : expert)); busy = false; }
