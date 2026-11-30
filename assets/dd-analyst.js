@@ -27,7 +27,7 @@
   ].map((r) => ({ n: r[0], t: r[1], s: r[2], c: r[3], e: r[4], r: r[5], lev: r[6], icr: r[7], hd: r[8], esg: r[9], wl: r[10] }));
   let PORT = store.get("an_port", null) || P0.map((x) => ({ ...x }));
   const save = () => store.set("an_port", PORT);
-  let tab = "port";
+  let tab = "home";
 
   /* ---------- KRI engine ---------- */
   const LIM = [
@@ -161,13 +161,86 @@
     const K = kri(PORT), br = K.rows.filter((r) => r.rag !== "green"), Q = qa(), R = lbo(), A = abf(), weak = RK.filter((r) => r.c === "Weak");
     const last = OUT.map((r) => r.at(-1)), red = KPI.filter((_, i) => ragK(i, last[i]) === "red");
     const txt = `Risk committee update. Portfolio of ${PORT.length} borrowers and ${em(K.T)} of exposure, one-year expected loss ${em(K.el)}. ${br.length ? `${br.length} KRI${br.length > 1 ? "s" : ""} above trigger: ${br.map((r) => `${r.l.toLowerCase()} at ${fmtK(r, r.v)} (limit ${fmtK(r, r.red)})`).join("; ")}.` : "All KRIs within appetite."} ${K.wl} name${K.wl === 1 ? "" : "s"} on the watchlist. New deal: senior debt at ${xx(LB.lev)} with minimum DSCR ${xx(Math.min(...R.map((r) => r.dscr)))} and covenant headroom of ${pc(Math.min(...R.map((r) => r.head)))}; the asset-backed facility covers a ${AB.mult}x stress ${A.stressCover.toFixed(2)}x. Controls: ${weak.length} weak control${weak.length === 1 ? "" : "s"} in the RCSA (${weak.map((r) => r.n.toLowerCase()).join(", ")}); QA sample of ${Q.n} files ${Q.pass ? "confirms the control is effective" : "shows the control is not effective"}. Outsourcing: ${red.length ? red.map((k) => k[0].toLowerCase()).join(", ") + " red this month" : "all KPIs green or amber"}.`;
-    return `<div class="sumgrid lsum">${kp([["KRIs above trigger", br.length, "", br.length ? "neg" : "pos"], ["Expected loss", em(K.el)], ["Weak controls", weak.length, "", weak.length ? "neg" : "pos"], ["QA result", Q.pass ? "Effective" : "Not effective", "", Q.pass ? "pos" : "neg"], ["Outsourcing red KPIs", red.length, "", red.length ? "neg" : "pos"]])}</div>
+    return ex("The one paragraph you'd send to the risk committee each month.", "It pulls the numbers from every other tab, so change anything there and this updates.", "Read it out: it is your 30-second answer to \"what does a portfolio risk analyst do each month?\"") + `<div class="sumgrid lsum">${kp([["KRIs above trigger", br.length, "", br.length ? "neg" : "pos"], ["Expected loss", em(K.el)], ["Weak controls", weak.length, "", weak.length ? "neg" : "pos"], ["QA result", Q.pass ? "Effective" : "Not effective", "", Q.pass ? "pos" : "neg"], ["Outsourcing red KPIs", red.length, "", red.length ? "neg" : "pos"]])}</div>
       <div class="labpitch"><div class="bar"><p class="eyebrow" style="margin:0">Committee summary · updates with every tab</p><span class="sp"></span><button class="btn sm" data-act="copysum">Copy</button></div><p class="pitchtxt" id="anSum">${esc(txt)}</p></div>
       <p class="note">Built from the inputs in the other tabs. Sample data is fictitious. Nothing here is investment advice.</p>`;
   }
 
+
+  /* ================= SIMPLE VIEWS (plain English first, detail on demand) ================= */
+  const ex = (what, read, say) => `<div class="an-ex"><div><span>💡</span><b>What it is</b><p>${what}</p></div><div><span>👀</span><b>How to read it</b><p>${read}</p></div><div><span>🎤</span><b>Say it in the interview</b><p>${say}</p></div></div>`;
+  const more = (label, html) => `<details class="an-more"><summary>${label}</summary><div>${html}</div></details>`;
+  const Q = { single: "Too much lent to one borrower?", top5: "Too much in the five biggest loans?", sector: "Too much in one industry?", sub: "Too many very risky loans?", lev: "Are borrowers too indebted?", hd: "Close to breaking loan rules?", esg: "Too much ESG risk?" };
+  const face = { green: "😊 OK", amber: "😐 Watch", red: "😟 Act now" };
+  function ring(pctv, c, label, big) { const C = 2 * Math.PI * 42, p = clamp(pctv, 0, 1); return `<svg viewBox="0 0 100 100" width="${big || 120}" class="an-ring"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C * p} ${C}" transform="rotate(-90 50 50)" style="transition:stroke-dasharray .5s"/><text x="50" y="50" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">${label}</text></svg>`; }
+
+  function home() {
+    const K = kri(PORT), red = K.rows.filter((r) => r.rag === "red").length, R = lbo(), minD = Math.min(...R.map((r) => r.dscr)), Qa = qa();
+    const C = [["port", "📊", "Watch the loan book", "Every month, check the bank's loans against its risk limits.", red ? `${red} limit${red > 1 ? "s" : ""} broken` : "All within limits", red ? "red" : "green"],
+      ["deal", "🧮", "Check a new loan", "Before the bank lends, test if the borrower can repay.", `Repays ${xx(minD)} its debt bill`, minD >= 1.2 ? "green" : "red"],
+      ["ctrl", "🛡️", "Check the checks", "Make sure the bank's controls were really done.", Qa.pass ? "Controls work" : "Control failed", Qa.pass ? "green" : "red"],
+      ["out", "🤝", "Grade the supplier", "Score the team that runs risk services for the bank.", "Monthly scorecard", "amber"],
+      ["esg", "🌱", "Look at climate & ESG", "Spot borrowers exposed to climate or governance risk.", "Portfolio ESG view", "amber"]];
+    return `<div class="an-hero"><h3>A credit risk analyst answers one question: <em>will the bank get its money back?</em></h3><p>The job has five parts. Click any card to try it. Each screen explains itself in plain English.</p></div>
+      <div class="an-cards">${C.map((c, i) => `<button class="an-card ${c[5]}" data-at="${c[0]}" style="animation-delay:${i * 0.07}s"><span class="ic">${c[1]}</span><b>${c[2]}</b><p>${c[3]}</p><em>${c[4]}</em><i>Open →</i></button>`).join("")}</div>
+      <div class="an-flow">${["New loan request", "Credit check (cash flow)", "Approved & added to the book", "Monthly KRIs to the risk committee", "Controls checked (QA)"].map((t, i) => `<div style="animation-delay:${0.4 + i * 0.12}s"><span>${i + 1}</span>${t}</div>`).join('<i class="arr">→</i>')}</div>`;
+  }
+
+  function sPort() {
+    const K = kri(PORT);
+    return ex("A bank does not want too many eggs in one basket. <b>KRIs</b> (key risk indicators) are 7 simple checks on the whole loan book, each with a <b>limit</b>.", "Each circle answers a yes/no question. Green = fine, amber = getting close, red = limit broken, which must be reported to the risk committee.", `"Each month I update the KRIs. This month ${K.rows.filter((r) => r.rag === "red").map((r) => Q[r.k].toLowerCase().replace("?", "")).join(" and ") || "nothing breaches a limit"}, so I'd flag that to the committee with an action plan."`)
+      + `<div class="an-lights">${K.rows.map((r, i) => `<div class="an-light ${r.rag}" style="animation-delay:${i * 0.06}s">${ring(r.v / (r.red * 1.4), ragC[r.rag], fmtK(r, r.v))}<b>${Q[r.k]}</b><span>${face[r.rag]}</span><em>limit ${fmtK(r, r.red)}</em></div>`).join("")}</div>
+      ${kp([["Money lent", em(K.T), PORT.length + " borrowers"], ["Expected yearly loss", em(K.el), "what we expect to lose on average"], ["On the watchlist", K.wl, "borrowers watched closely"]])}
+      ${more("Show the full detail: heat map and editable loan table", port())}`;
+  }
+
+  function sDeal() {
+    if (DM === "abf") { const A = abf(), v = AB, per = v.adv;
+      return `<div class="scenb" style="max-width:420px"><button data-dm="lbo">Company loan (LBO)</button><button data-dm="abf" class="on">Loan backed by invoices</button></div>`
+        + ex("Here the bank lends against a <b>pool of invoices or leases</b>, not against the company's profits. The money comes back as customers pay their invoices.", `For every €100 of invoices, the bank lends €${per}. The other €${100 - per} is a <b>cushion</b>: losses hit the cushion first, so the bank is protected.`, `"I check that the cushion covers losses even if defaults are ${v.mult}x worse than normal. Here it covers them ${A.stressCover.toFixed(1)}x, so the structure is ${A.grade[0].toLowerCase()}."`)
+        + `<div class="labgrid"><div class="labin">${sl("ab_adv", "How much we lend per €100 of invoices", 50, 98, 0.5, v.adv, (z) => "€" + z)}${sl("ab_def", "Invoices that never get paid (per year)", 0, 15, 0.1, v.def, (z) => (+z).toFixed(1) + "%")}${sl("ab_mult", "How bad is the bad scenario?", 1, 6, 0.25, v.mult, (z) => (+z).toFixed(1) + "x normal")}</div><div>
+        <div class="an-coins"><div><b>€100</b><span>of invoices</span><div class="stack">${Array.from({ length: 20 }, (_, i) => `<i class="${i < Math.round(per / 5) ? "lend" : "cush"}" style="animation-delay:${i * 0.03}s"></i>`).join("")}</div></div><div class="legend2"><span><i style="background:#8b7bff"></i>We lend €${per}</span><span><i style="background:#2fbf8f"></i>Cushion €${(100 - per).toFixed(1)}</span></div></div>
+        <div class="an-vs"><div><span>Losses in the bad scenario</span><i style="width:${clamp(A.stressed / Math.max(A.stressed, A.ce + v.xs / 100 * v.tenor) * 100, 2, 100)}%;background:#ff7a59"></i><b>${pc(A.stressed, 1)}</b></div><div><span>Cushion available</span><i style="width:${clamp((A.ce + v.xs / 100 * v.tenor) / Math.max(A.stressed, A.ce + v.xs / 100 * v.tenor) * 100, 2, 100)}%;background:#2fbf8f"></i><b>${pc(A.ce + v.xs / 100 * v.tenor, 1)}</b></div></div>
+        <div class="an-verdict ${A.grade[1]}">${A.stressCover >= 1 ? "✅ The cushion is bigger than the losses: the bank is protected." : "⚠️ Losses are bigger than the cushion: lend less per €100."}</div></div></div>
+        ${more("Show the full asset-backed model", deal())}`; }
+    const R = lbo(), v = LB, minD = Math.min(...R.map((r) => r.dscr)), minH = Math.min(...R.map((r) => r.head)), eq = 1 - v.lev / v.ev;
+    return `<div class="scenb" style="max-width:420px"><button data-dm="lbo" class="on">Company loan (LBO)</button><button data-dm="abf">Loan backed by invoices</button></div>`
+      + ex("A private-equity fund buys a company and borrows most of the price. Before lending, the bank checks two things: <b>can the company pay its yearly debt bill</b>, and <b>how much can profits fall</b> before it breaks the loan rules (covenants).", "Left dial: how many times cash covers the yearly debt bill (above 1.2x is safe). Right dial: how far profits can fall before a covenant breaks (25%+ is comfortable).", `"I built the 5-year cash-flow model: the company covers its debt bill ${xx(minD)} and profits could fall ${pc(minH)} before a breach, so I'd ${minD >= 1.2 && minH >= 0.2 ? "support the deal" : "ask for less debt or looser covenants"}."`)
+      + `<div class="labgrid"><div class="labin">${sl("lb_lev", "How much debt (× yearly profit)", 2, 7.5, 0.25, v.lev, (z) => (+z).toFixed(2) + "x")}${sl("lb_mrg", "Interest margin", 2, 7, 0.25, v.mrg, (z) => (+z).toFixed(2) + "%")}${sl("lb_g", "Profit growth a year", -10, 15, 0.5, v.g, (z) => (+z).toFixed(1) + "%")}${sl("lb_ev", "Price paid (× yearly profit)", 6, 16, 0.5, v.ev, (z) => (+z).toFixed(1) + "x")}</div><div>
+        <div class="an-dials"><div>${ring(minD / 3, minD >= 1.2 ? "#2fbf8f" : "#ff7a59", xx(minD), 150)}<b>Can it pay the debt bill?</b><span>${minD >= 1.2 ? "Yes, with room to spare" : "Too tight"}</span></div><div>${ring(minH / 0.6, minH >= 0.25 ? "#2fbf8f" : minH >= 0.15 ? "#e8b44a" : "#ff7a59", pc(minH), 150)}<b>Room before breaking the rules</b><span>${minH >= 0.25 ? "Comfortable" : minH >= 0.15 ? "Thin" : "Too close"}</span></div><div>${ring(eq / 0.7, eq >= 0.4 ? "#2fbf8f" : "#e8b44a", pc(eq), 150)}<b>Owner's money in the deal</b><span>${eq >= 0.4 ? "Good cushion below the bank" : "Little skin in the game"}</span></div></div>
+        <div class="an-years">${R.map((r) => `<div><i style="height:${clamp(r.debt / (v.ebitda * v.lev) * 100, 4, 100)}%"></i><span>Y${r.y}</span><b>${em(r.debt)}</b></div>`).join("")}<p>Debt left at the end of each year: it should go down.</p></div>
+        <div class="an-verdict ${minD >= 1.2 && minH >= 0.2 ? "pos" : "neg"}">${minD >= 1.2 && minH >= 0.2 ? "✅ The company can carry this loan." : "⚠️ Too risky as structured: cut the debt or lengthen repayment."}</div></div></div>
+      ${more("Show the full cash-flow model (all assumptions and the yearly table)", deal())}`;
+  }
+
+  function sCtrl() {
+    const Qa = qa(), res = RK.map((r) => ({ ...r, resid: r.l * r.i * EFF[r.c] })).sort((a, b) => b.resid - a.resid);
+    return ex("Banks have <b>controls</b> (checks) on every process. The second line of defence makes sure those checks were really done, by testing a <b>random sample of files</b>.", "Each square below is one file we checked: green passed, red had a mistake. Few mistakes = the control works.", `"I'd pick ${Qa.n} files at random. With ${QA.found} error${QA.found === 1 ? "" : "s"}, I'm 95% sure the real error rate is under ${pc(Qa.upper, 0)}, so the control is ${Qa.pass ? "effective" : "not effective and I'd raise a finding"}."`)
+      + `<div class="labgrid"><div class="labin">${sl("qa_pop", "Files in total", 20, 2000, 10, QA.pop, (z) => z)}${sl("qa_found", "Mistakes found in the sample", 0, 30, 1, QA.found, (z) => z)}</div><div>
+        <div class="an-big"><b>${Qa.n}</b><span>files to check, out of ${QA.pop}</span></div>
+        <div class="an-dots big">${Array.from({ length: Math.min(Qa.n, 160) }, (_, i) => `<i class="${i < QA.found ? "x" : ""}" style="animation-delay:${(i % 50) * 0.012}s"></i>`).join("")}</div>
+        <div class="an-verdict ${Qa.pass ? "pos" : "neg"}">${Qa.pass ? "✅ Control works: mistakes are rare enough." : "⚠️ Control fails: too many mistakes, raise a finding and re-test."}</div></div></div>
+        <h4 class="an-h">The 3 biggest risks after controls</h4><div class="an-top3">${res.slice(0, 3).map((r, i) => `<div><span>${i + 1}</span><b>${esc(r.n)}</b><em>Control: ${r.c}</em></div>`).join("")}</div>
+      ${more("Show the full self-assessment (risk heat map and all 8 risks) and sampling settings", ctrl())}`;
+  }
+
+  function sOut() {
+    const last = OUT.map((r) => r.at(-1)), rag = last.map((v, k) => ragK(k, v)), simple = ["On-time reports", "Accurate data", "Incidents", "Speed to fix"];
+    return ex("Some risk work is done by a group team or supplier. Every month the bank <b>grades</b> them, like a school report.", "Four grades, each green, amber or red against a target. The line shows if things are getting better or worse.", `"Each month I update the supplier's KPIs. ${rag.includes("red") ? `${simple.filter((_, i) => rag[i] === "red").join(" and ")} is red, so I'd raise it with them and track the fix.` : "Everything is on target this month."}"`)
+      + `<div class="an-lights four">${KPI.map((k, i) => `<div class="an-light ${rag[i]}">${ring(k[4] ? (last[i] - 80) / 20 : 1 - last[i] / (k[3] * 2), ragC[rag[i]], last[i] + (k[1] === "%" ? "%" : ""))}<b>${simple[i]}</b><span>${face[rag[i]]}</span><em>target ${k[4] ? "≥" : "≤"} ${k[2]}${k[1] === "%" ? "%" : ""}</em></div>`).join("")}</div>
+      ${line([{ l: "On-time reports", c: "#8b7bff", pts: OUT[0] }, { l: "Accurate data", c: "#2fbf8f", pts: OUT[1] }], MONTHS, { h: 95, hl: "target", f: (z) => z.toFixed(1) + "%" })}
+      ${more("Show and edit the monthly figures", out())}`;
+  }
+
+  function sEsg() {
+    const T = PORT.reduce((a, b) => a + +b.e, 0) || 1, w = PORT.reduce((a, b) => a + b.e * b.esg, 0) / T, low = PORT.filter((x) => +x.esg <= 2), tr = PORT.filter((x) => TRANS.includes(x.s)).reduce((a, b) => a + +b.e, 0) / T;
+    return ex("ESG = environment, social, governance. A company that pollutes a lot may face <b>carbon taxes</b> that cut its profits, so it may repay less easily.", "Score 1 (bad) to 5 (good) for each borrower. Red bubbles are the ones to watch.", `"ESG doesn't automatically reject a loan; it changes the analysis. For high-carbon borrowers I'd stress margins for carbon costs in the cash-flow model."`)
+      + `<div class="an-dials"><div>${ring(w / 5, w >= 3 ? "#2fbf8f" : "#e8b44a", w.toFixed(1) + "/5", 150)}<b>Average ESG score</b><span>${w >= 3 ? "Above neutral" : "Below neutral"}</span></div><div>${ring(tr, tr > 0.4 ? "#ff7a59" : "#e8b44a", pc(tr), 150)}<b>In high-carbon industries</b><span>energy, chemicals, transport…</span></div><div>${ring(low.length / PORT.length, low.length ? "#ff7a59" : "#2fbf8f", low.length + "", 150)}<b>Borrowers to watch</b><span>ESG score 1–2</span></div></div>
+      <div class="an-bub">${PORT.map((x, i) => `<div class="s${x.esg}" style="--z:${20 + x.e}px;animation-delay:${i * 0.05}s" title="${esc(x.n)} · ESG ${x.esg} · ${em(x.e)}"><span>${esc(x.n.split("·")[1] || x.n).trim().slice(0, 18)}</span></div>`).join("")}</div>
+      ${more("Show the ESG detail", esg())}`;
+  }
   /* ---------- shell ---------- */
-  const TABS = [["port", "📊", "Portfolio & KRIs", port], ["deal", "🧮", "New deal review", deal], ["ctrl", "🛡️", "Controls & QA", ctrl], ["out", "🤝", "Outsourcing KPIs", out], ["esg", "🌱", "ESG", esg], ["sum", "★", "Committee summary", summary]];
+  const TABS = [["home", "🏠", "Start here", home], ["port", "📊", "Loan book", sPort], ["deal", "🧮", "New loan", sDeal], ["ctrl", "🛡️", "Controls", sCtrl], ["out", "🤝", "Supplier grades", sOut], ["esg", "🌱", "ESG", sEsg], ["sum", "★", "Committee summary", summary]];
   function draw(anim = true) {
     const t = TABS.find((x) => x[0] === tab);
     root.innerHTML = `<section class="card pad lab${anim ? " anim" : ""}"><div class="labtabs" role="tablist">${TABS.map((x) => `<button role="tab" data-at="${x[0]}" class="${x[0] === tab ? "on" : ""}"><span>${x[1]}</span>${x[2]}</button>`).join("")}</div><div class="labout an-out">${t[3]()}</div></section>`;
@@ -197,6 +270,7 @@
     if (g === "lb") { LB[f] = v; store.set("an_lbo", LB); } if (g === "ab") { AB[f] = v; store.set("an_abf", AB); } if (g === "qa") { QA[f] = v; store.set("an_qa", QA); }
     // update only the results, never the slider being dragged
     const t = TABS.find((x) => x[0] === tab), tmp = document.createElement("div"); tmp.innerHTML = t[3]();
+    const nE = tmp.querySelectorAll(".an-ex"), oE = root.querySelectorAll(".an-ex"); nE.forEach((x, i) => { if (oE[i]) oE[i].innerHTML = x.innerHTML; });
     const nG = tmp.querySelectorAll(".labgrid"), oG = root.querySelectorAll(".labgrid");
     nG.forEach((g, i) => { const o = oG[i]; if (!o) return; const nOut = g.children[1], oOut = o.children[1]; if (nOut && oOut) { oOut.innerHTML = nOut.innerHTML; oOut.querySelectorAll(".drawline").forEach((p) => (p.style.animation = "none")); }
       g.querySelectorAll("[data-o]").forEach((lab) => { const ol = o.querySelector(`[data-o="${lab.dataset.o}"]`); if (ol) ol.textContent = lab.textContent; }); });
